@@ -41,7 +41,7 @@ def test_domingo_monta_semana_com_3_por_dia_e_espacamento():
 def test_analista_favorece_quem_bombou_sem_matar_ninguem():
     posts, learn = fresh()
     for i, t in enumerate(state.THEMES * 2):
-        good = t == "duelo"
+        good = t == "quem_jogou_mais"
         posts["slots"].append({"id": f"x{i}", "theme": t, "status": "published", "duration": 15,
                                "metrics": {"72h": {"views": 5000 if good else 300 + i, "reach": 4000 if good else 250,
                                                    "ig_reels_avg_watch_time": 12000 if good else 4000,
@@ -49,7 +49,7 @@ def test_analista_favorece_quem_bombou_sem_matar_ninguem():
                                                    "comments": 30 if good else 2, "likes": 200 if good else 10}}})
     learn = planner.analyze(posts, learn, date(2027, 1, 3))
     w = learn["weights"]
-    assert max(w, key=w.get) == "duelo"
+    assert max(w, key=w.get) == "quem_jogou_mais"
     assert min(w.values()) >= planner.MIN_SHARE - 1e-9
     assert abs(sum(w.values()) - 1) < 1e-6
 

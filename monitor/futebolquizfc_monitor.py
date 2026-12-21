@@ -26,10 +26,10 @@ UA = {"User-Agent": "futebolquizfc-monitor", "Cache-Control": "no-cache"}
 BRT = timezone(timedelta(hours=-3), "BRT")
 SCALE = 1.0
 THEME_NAMES = {
-    "trajetoria": "Quem é esse jogador?", "pixelado": "Foto pixelada", "intruso": "O intruso",
-    "verdade_mentira": "Verdade ou mentira", "duelo": "Duelo", "onde_nasceu": "Onde ele nasceu?",
-    "estadio": "Que estádio é esse?", "escudo_escondido": "Escudo escondido", "fundacao": "Ano de fundação",
-    "copa": "Que Copa foi essa?",
+    "trajetoria": "Quem é esse jogador?", "que_final": "Que final foi essa?", "quem_jogou_mais": "Quem jogou mais?",
+    "que_time": "Que time é esse?", "que_estadio": "Que estádio é esse?", "nunca_jogou": "Em que time ele nunca jogou?",
+    "verdade_mentira": "Verdade ou mentira", "jogaram_juntos": "Em que time eles jogaram juntos?",
+    "quiz": "Pergunta de craque", "que_ano": "Que ano foi esse?",
 }
 STATUS = {"published": "✔ publicado", "pending": "agendado", "publishing": "publicando…", "missed": "✖ perdido",
           "failed": "✖ falhou", "dry": "ensaio"}

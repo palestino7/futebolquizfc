@@ -18,14 +18,16 @@ POSTS = STATE / "posts.json"
 LEARNING = STATE / "learning.json"
 START = date(2026, 12, 24)  # primeiro Reel
 
-THEMES = ["trajetoria", "pixelado", "intruso", "verdade_mentira", "duelo", "onde_nasceu", "estadio",
-          "escudo_escondido", "fundacao", "copa"]
+THEMES = ["trajetoria", "que_final", "quem_jogou_mais", "que_time", "que_estadio", "nunca_jogou",
+          "verdade_mentira", "jogaram_juntos", "quiz", "que_ano"]
 THEME_NAMES = {
-    "trajetoria": "Quem é esse jogador? (trajetória)", "pixelado": "Foto pixelada", "intruso": "O intruso",
-    "verdade_mentira": "Verdade ou mentira", "duelo": "Duelo", "onde_nasceu": "Onde ele nasceu?",
-    "estadio": "Que estádio é esse?", "escudo_escondido": "Escudo escondido", "fundacao": "Ano de fundação",
-    "copa": "Que Copa foi essa?",
+    "trajetoria": "Quem é esse jogador?", "que_final": "Que final foi essa?", "quem_jogou_mais": "Quem jogou mais?",
+    "que_time": "Que time é esse?", "que_estadio": "Que estádio é esse?", "nunca_jogou": "Em que time ele nunca jogou?",
+    "verdade_mentira": "Verdade ou mentira", "jogaram_juntos": "Em que time eles jogaram juntos?",
+    "quiz": "Pergunta de craque", "que_ano": "Que ano foi esse?",
 }
+# Formatos aprovados pelo usuario. Tema fora desta lista nunca e publicado: o horario usa um aprovado.
+APPROVED = {"trajetoria"}
 
 
 def now() -> datetime:

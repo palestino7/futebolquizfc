@@ -1,23 +1,24 @@
-"""Escolhe o assunto de cada post (jogador, estadio, clube, Copa) sem repetir e monta o quiz do tema."""
+"""Escolhe o assunto de cada post sem repetir (por 120 dias) e monta o quiz do tema."""
 
 from __future__ import annotations
 
-import json
 import random
 from datetime import date, timedelta
 
-from fqfc import places, state, wiki
-from fqfc.config import ROOT
+from fqfc import bank, state, wiki
 from fqfc.crests import Crests
-from fqfc.themes import jogador, kit, lugares
+from fqfc.data import BASE
+from fqfc.themes import jogador, kit, novos
 
-DATA = ROOT / "data"
 REPEAT_AFTER_DAYS = 120
-
-
-def _load(name: str) -> dict:
-    p = DATA / name
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+CLASSIC_DUELS = [  # duelos que sempre rendem discussao (titulos da Wikipedia em ingles)
+    ("Ronaldo (Brazilian footballer)", "Romário"), ("Ronaldinho", "Kaká"), ("Lionel Messi", "Cristiano Ronaldo"),
+    ("Neymar", "Vinícius Júnior"), ("Zico", "Romário"), ("Pelé", "Diego Maradona"), ("Rivaldo", "Ronaldinho"),
+    ("Roberto Carlos", "Marcelo (footballer, born 1988)"), ("Cafu", "Dani Alves"), ("Kaká", "Neymar"),
+    ("Thierry Henry", "Ronaldo (Brazilian footballer)"), ("Zinedine Zidane", "Ronaldinho"),
+    ("Kylian Mbappé", "Erling Haaland"), ("Luis Suárez", "Edinson Cavani"), ("Xavi", "Andrés Iniesta"),
+    ("Romário", "Bebeto"), ("Adriano (footballer, born 1982)", "Luís Fabiano"), ("Taffarel", "Dida (footballer, born 1973)"),
+]
 
 
 class Picker:
@@ -26,13 +27,8 @@ class Picker:
         self.today = today
         self.rng = random.Random(seed)
         self.crests = Crests()
-        self.players = list(_load("players.json").get("players", {}).values())
-        self.stadiums = list(_load("stadiums.json").get("stadiums", {}).values())
-        self.clubs = list(_load("clubs.json").get("clubs", {}).values())
-        cups = _load("cups.json")
-        self.cups = cups.get("cups", {})
-        lugares.FLAGS.update(cups.get("flags", {}))
-        jogador.BIG_CLUB_DATA.update({c["qid"]: c for c in self.clubs if c.get("fame", 0) >= 70})
+        self.players = list(BASE.players.values())
+        jogador.BIG_CLUB_DATA.update({q: c for q, c in BASE.clubs.items() if c.get("fame", 0) >= 70})
 
     def fresh(self, key: str) -> bool:
         d = self.used.get(state.h(key))
@@ -45,66 +41,87 @@ class Picker:
 
     def make(self, theme: str) -> kit.Quiz | None:
         seed = self.rng.randint(1, 10 ** 6)
-        if theme in ("trajetoria", "pixelado", "intruso", "verdade_mentira", "onde_nasceu"):
+        if theme in ("trajetoria", "nunca_jogou"):
             for p in self._weighted(self.players)[:40]:
-                if not self.fresh(f"{theme}:{p['qid']}") or not p.get("photo") and theme != "trajetoria":
+                if theme == "nunca_jogou" and not p.get("photo"):
                     continue
                 try:
-                    if theme in ("intruso", "verdade_mentira"):
-                        q = getattr(jogador, theme)(p, seed, self.crests.map)
-                    else:
-                        q = getattr(jogador, theme)(p, seed)
+                    q = jogador.trajetoria(p, seed) if theme == "trajetoria" else jogador.intruso(p, seed,
+                                                                                                  self.crests.map)
                 except (RuntimeError, OSError, KeyError, ValueError) as exc:
                     print(f"  {theme}/{p['name']}: pulei ({exc})", flush=True)
                     continue
                 if q and self.fresh(q.key):
                     return q
             return None
-        if theme == "duelo":
-            ps = [p for p in self._weighted(self.players)[:60] if p.get("photo")]
-            for a in ps[:15]:
-                for b in ps:
-                    if a is b:
-                        continue
-                    metric = self.rng.choice(["altura", "idade"])
-                    key = f"duelo:{metric}:{min(a['qid'], b['qid'])}:{max(a['qid'], b['qid'])}"
-                    if not self.fresh(key):
-                        continue
-                    q = jogador.duelo(a, b, seed, metric)
+        if theme == "que_final":
+            eds = [e for e in BASE.editions if e.get("final") and BASE.trophy(e["t"])]
+            pref = {"libertadores": 3, "copa_do_mundo": 3, "copa_do_brasil": 2, "champions": 2}
+            eds.sort(key=lambda e: -(pref.get(e["t"], 1) + self.rng.random() * 2.5))
+            for e in eds:
+                if self.fresh(f"final:{e['t']}:{e['year']}"):
+                    q = novos.que_final(e, seed)
                     if q:
                         return q
             return None
-        if theme == "estadio":
-            for st in self._weighted(self.stadiums):
+        if theme == "que_ano":
+            years = list(range(1960, NOW_YEAR))
+            self.rng.shuffle(years)
+            for y in years:
+                if self.fresh(f"ano:{y}"):
+                    q = novos.que_ano(y, seed)
+                    if q:
+                        return q
+            return None
+        if theme == "quem_jogou_mais":
+            return self._duel(seed)
+        if theme == "que_time":
+            for c in self._weighted(list(BASE.clubs.values())):
+                if self.fresh(f"time:{c['qid']}"):
+                    q = novos.que_time(c, seed)
+                    if q:
+                        return q
+            return None
+        if theme == "que_estadio":
+            for st in self._weighted(list(BASE.stadiums.values())):
                 if self.fresh(f"estadio:{st['qid']}"):
-                    q = lugares.estadio(st, seed)
+                    q = novos.que_estadio(st, seed)
                     if q:
                         return q
             return None
-        if theme in ("escudo_escondido", "fundacao"):
-            for c in self._weighted(self.clubs):
-                if self.fresh(f"{'escudo' if theme == 'escudo_escondido' else 'fundacao'}:{c['qid']}"):
-                    q = getattr(lugares, theme)(c, seed)
-                    if q:
-                        return q
-            return None
-        if theme == "copa":
-            cups = [c for c in places.WORLD_CUPS if self.fresh(f"copa:{c['year']}")]
-            self.rng.shuffle(cups)
-            cups.sort(key=lambda c: -c["year"] if c["year"] >= 1970 else 0)  # Copas mais lembradas primeiro
-            for c in cups[:6]:
-                info = self.cups.get(str(c["year"]))
-                if info is not None:
-                    fp, sp = info.get("final_photo"), info.get("scorer_photo")
-                    q = lugares.copa(c, seed, (kit.image(fp["url"], 1400), fp["credit"]) if fp else None,
-                                     (kit.image(sp["url"]), sp["credit"]) if sp else None)
-                else:
-                    q = lugares.copa(c, seed, title_photo(c["final"]),
-                                     title_photo(c["scorer_title"]) if c.get("scorer_title") else None)
+        if theme in ("quiz", "verdade_mentira"):
+            prefix = "quiz:" if theme == "quiz" else "vm:"
+            for _ in range(10):
+                qn = bank.pick(self.rng, lambda k: self.fresh(prefix + k), need_claim=theme == "verdade_mentira")
+                if not qn:
+                    return None
+                q = novos.quiz(qn, seed) if theme == "quiz" else novos.verdade_mentira(qn, seed)
                 if q:
                     return q
             return None
+        if theme == "jogaram_juntos":
+            return novos.jogaram_juntos(self.rng, seed, self.fresh)
         raise ValueError(theme)
+
+    def _duel(self, seed: int) -> kit.Quiz | None:
+        by_title = {p.get("enwiki"): p for p in self.players}
+        pairs = [(by_title[a], by_title[b]) for a, b in CLASSIC_DUELS if a in by_title and b in by_title]
+        self.rng.shuffle(pairs)
+        famous = [p for p in self.players if p.get("fame", 0) >= 70 and (p.get("national") or {}).get("caps")
+                  and p.get("photo") and p.get("birth_year")]
+        auto = [(a, b) for i, a in enumerate(famous) for b in famous[i + 1:]
+                if a["national"]["qid"] == b["national"]["qid"] and abs(a["birth_year"] - b["birth_year"]) <= 8]
+        self.rng.shuffle(auto)
+        for a, b in pairs + auto[:60]:
+            key = f"duelo:{min(a['qid'], b['qid'])}:{max(a['qid'], b['qid'])}"
+            if self.fresh(key):
+                q = novos.quem_jogou_mais(a, b, seed)
+                if q:
+                    return q
+        return None
+
+
+NOW_YEAR = 2026
 
 
 def title_photo_info(title: str) -> dict | None:
@@ -116,8 +133,3 @@ def title_photo_info(title: str) -> dict | None:
     f = wiki.claim_value(e, "P18")
     ph = wiki.photo_info(f, 1400) if isinstance(f, str) else None
     return {"url": ph.url, "credit": ph.credit} if ph and min(ph.width, ph.height) >= 300 else None
-
-
-def title_photo(title: str):
-    info = title_photo_info(title)
-    return (kit.image(info["url"], 1400), info["credit"]) if info else None

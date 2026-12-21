@@ -77,6 +77,7 @@ def publish(slot: dict, posts: dict, meta, dry: bool, out_dir: Path) -> None:
     picker = Picker(used, now_brt.date(), seed=zlib.crc32(slot["id"].encode()))
     quiz = None
     order = [slot["theme"]] + [t for t in sorted(state.THEMES, key=lambda _: random.random()) if t != slot["theme"]]
+    order = [t for t in order if t in state.APPROVED or (dry and t == slot["theme"])]  # so formato aprovado
     for theme in order:
         log(f"montando tema {theme}...")
         try:

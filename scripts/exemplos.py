@@ -24,11 +24,19 @@ def title_photo(title: str):
 
 
 def player(title: str):
+    import json
+    pool = ROOT / "data" / "players.json"
+    if pool.exists():  # usa a base ja conferida, se o jogador estiver nela (sem consultar a internet)
+        for p in json.loads(pool.read_text(encoding="utf-8"))["players"].values():
+            if p.get("enwiki") == title:
+                return p
     return build_player(wiki.link_qids([title])[title], cr)
 
 
 for theme in sys.argv[1:]:
-    if theme == "intruso":
+    if theme == "trajetoria":
+        quiz = jogador.trajetoria(player("Kaká"), 3)
+    elif theme == "intruso":
         quiz = jogador.intruso(player("Kaká"), 4, cr.map)
     elif theme == "verdade_mentira":
         quiz = jogador.verdade_mentira(player("Ronaldinho"), 5, cr.map)

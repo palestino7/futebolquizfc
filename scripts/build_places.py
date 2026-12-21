@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fqfc import places, wiki
 from fqfc.crests import Crests
-from fqfc.pick import title_photo
+from fqfc.pick import title_photo_info as title_photo
 from fqfc.players import NAME_FIX, _country_en, _short_name
 
 ROOT = Path(__file__).resolve().parents[1]

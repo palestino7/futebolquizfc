@@ -80,6 +80,7 @@ def build_player(qid: str, crests: Crests, require_crests: bool = False) -> dict
     spells = car.clubs + car.national
     title_qid = wiki.link_qids([s.club_title for s in spells])
     wd_clubs = set(wiki.claim_ids(e, "P54"))
+    p54 = wiki.qualified_claims(e, "P54")
     # entidades dos clubes (pais, nome curto, tipo)
     club_ids = [title_qid[s.club_title] for s in spells if s.club_title in title_qid]
     extra = wiki.entities(club_ids, props="claims|labels")
@@ -94,8 +95,16 @@ def build_player(qid: str, crests: Crests, require_crests: bool = False) -> dict
         name = NAME_FIX.get(s.club_name, _short_name(ce, s.club_name))
         crest = crests.lookup(cq, [s.club_name, s.club_title.split(" (")[0], wiki.label(ce)],
                               _country_en(extra, cq), national=national)
+        # jogos/gols: so guarda quando a ficha da Wikipedia e o Wikidata dao o MESMO numero
+        wd = [c for c in p54 if c["id"] == cq and (national or c["start"] == s.start)]
+        caps = goals = None
+        if len(wd) == 1:
+            if s.caps is not None and wd[0]["matches"] == s.caps:
+                caps = s.caps
+            if s.goals is not None and wd[0]["goals"] == s.goals:
+                goals = s.goals
         return {"qid": cq, "name": name, "start": s.start, "end": s.end, "loan": s.loan,
-                "crest": crest["badge"] if crest else None}
+                "crest": crest["badge"] if crest else None, "caps": caps, "goals": goals}
 
     clubs = [d for s in car.clubs if (d := spell_dict(s, False))]
     national = [d for s in car.national if (d := spell_dict(s, True))]
@@ -138,8 +147,10 @@ def build_player(qid: str, crests: Crests, require_crests: bool = False) -> dict
         aliases.update(a["value"] for a in e.get("aliases", {}).get(lang, []))
         if lang in e.get("labels", {}):
             aliases.add(e["labels"][lang]["value"])
+    awards = [{"qid": c["id"], "year": c["year"]} for c in wiki.qualified_claims(e, "P166") if c["year"]]
     return {
         "qid": qid, "name": wiki.label(e), "fame": len(e.get("sitelinks", {})), "enwiki": title,
+        "awards": awards, "p54": sorted(wd_clubs),
         "birth_year": birth_year, "birth_country": birth_country, "position": position, "height_cm": height,
         "photo": photo, "clubs": clubs, "national": national[-1] if national else None,
         "aliases": sorted(a for a in aliases if a and len(a) >= 3),

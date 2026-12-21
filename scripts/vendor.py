@@ -1,20 +1,27 @@
-"""Prepara a base para rodar no GitHub sem internet da Wikimedia (que bloqueia os servidores do GitHub):
+"""Prepara a base para rodar no GitHub sem a Wikimedia (que bloqueia os servidores do GitHub):
 
-- guarda em data/img uma copia reduzida de cada foto/escudo/bandeira usada (licencas livres; credito na legenda)
-- guarda em cada jogador a lista completa de clubes do Wikidata (P54), usada pelo 'intruso' e 'verdade ou mentira'
-- guarda em data/cups.json as fotos (estadio da final e artilheiro) e as bandeiras das Copas
+- data/extras.json: fotos das tacas, bandeiras dos paises, estadios das finais e vencedores dos premios
+- data/img/: copia reduzida de cada imagem usada (licencas livres; credito na legenda)
 Roda no computador de casa. Pode rodar de novo: so baixa o que falta.
 """
 import json
 from pathlib import Path
 
 from fqfc import places, wiki
+from fqfc.awards import BALLON_DOR, FIFA_BEST
 from fqfc.crests import Crests
-from fqfc.pick import title_photo_info
-from fqfc.themes import jogador, kit
+from fqfc.themes import kit
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
+TROPHY_FILES = {  # fotos livres das tacas (Wikimedia Commons)
+    "copa_do_mundo": ["FIFA World Cup Trophy photo by Djuradj Vujcic.jpg"],
+    "champions": ["2005 Champions League trophy in Anfield museum.jpg", "Champions league trophy.jpg",
+                  "Taçaligadoscampeõesfcporto.jpg"],
+    "copa_do_brasil": ["Copa do Brasil 2010 Troféu.jpg", "Troféu Copa do Brasil 2013 CR Flamengo.jpg"],
+    "brasileirao": ["Troféu Campeonato Brasileiro 2024.jpg", "Troféu do Campeonato Brasileiro de 2019.jpg"],
+    "libertadores": ["Taca-libertadores-2021-exibicao-palmeiras.jpg"],
+}
 
 
 def load(name: str) -> dict:
@@ -37,51 +44,83 @@ def safe(url: str | None, size: int = 960) -> bool:
         return False
 
 
+def photo(file: str | None, width: int) -> dict | None:
+    if not isinstance(file, str):
+        return None
+    ph = wiki.photo_info(file, width)
+    if ph and min(ph.width, ph.height) >= 300 and safe(ph.url, width):
+        return {"url": ph.url, "credit": ph.credit}
+    return None
+
+
 def main() -> None:
-    pool = load("players.json")
-    players = pool.get("players", {})
-    missing = [q for q, p in players.items() if p.get("p54") is None]
-    for k in range(0, len(missing), 50):
-        ents = wiki.entities(missing[k:k + 50], props="claims")
-        for q in missing[k:k + 50]:
-            players[q]["p54"] = sorted(set(wiki.claim_ids(ents.get(q, {}), "P54")))
-    for n, p in enumerate(players.values()):
+    ex = load("extras.json") or {}
+    for k in ("trophies", "flags", "venues", "awards"):
+        ex.setdefault(k, {})
+    for t, files in TROPHY_FILES.items():
+        if t in ex["trophies"]:
+            continue
+        for f in files:
+            got = photo(f, 960)
+            if got:
+                ex["trophies"][t] = got
+                print("taca", t, "ok", flush=True)
+                break
+    for key, table in (("ballon", BALLON_DOR), ("fifa", FIFA_BEST)):
+        qmap = wiki.link_qids(list(set(table.values())))
+        ex["awards"][key] = {str(y): qmap[t] for y, t in table.items() if t in qmap}
+    titles = load("titles.json").get("editions", [])
+    clubs = load("clubs.json").get("clubs", {})
+    stadiums = load("stadiums.json").get("stadiums", {})
+    # bandeiras: paises de clubes, estadios e selecoes
+    teams = {c["qid"] for e in titles for c in [e["champion"], e.get("runner_up")] if c}
+    ents = wiki.entities(list(teams | set(clubs) | set(stadiums)), props="claims")
+    countries = {c for e in ents.values() for c in wiki.claim_ids(e, "P17")[:1]}
+    cents = wiki.entities(list(countries), props="claims|labels")
+    wiki.prefetch_photos([f for e in cents.values() if isinstance(f := wiki.claim_value(e, "P41"), str)], 600)
+    for e in cents.values():
+        name = wiki.label(e)
+        if name and name not in ex["flags"]:
+            got = photo(wiki.claim_value(e, "P41"), 600)
+            if got:
+                ex["flags"][name] = got["url"]
+    for country, f in places.FLAG_FILE.items():
+        if country not in ex["flags"]:
+            got = photo(f, 600)
+            if got:
+                ex["flags"][country] = got["url"]
+    print(f"bandeiras: {len(ex['flags'])}", flush=True)
+    # estadios das finais: nome em portugues, cidade e foto
+    vq = {e["final"]["stadium"]["qid"] for e in titles if (e.get("final") or {}).get("stadium")} - set(ex["venues"])
+    vents = wiki.entities(list(vq), props="claims|labels")
+    wiki.prefetch_photos([f for e in vents.values() if isinstance(f := wiki.claim_value(e, "P18"), str)], 1600)
+    cities = wiki.entities([c for e in vents.values() for c in wiki.claim_ids(e, "P131")[:1]], props="labels")
+    for q, e in vents.items():
+        city = wiki.claim_ids(e, "P131")[:1]
+        ex["venues"][q] = {"name": places.common_name(wiki.label(e)),
+                           "city": wiki.label(cities.get(city[0], {})) if city else None,
+                           "photo": photo(wiki.claim_value(e, "P18"), 1600)}
+    print(f"estadios de final: {len(ex['venues'])}", flush=True)
+    save("extras.json", ex)
+    for e in titles:
+        for c in [e["champion"], e.get("runner_up")] + ([e["final"]["team1"], e["final"]["team2"]] if e.get("final")
+                                                        else []):
+            if c and c.get("crest"):
+                safe(c["crest"], 512)
+    for p in load("players.json").get("players", {}).values():
         safe((p.get("photo") or {}).get("url"))
         for c in p.get("clubs", []) + ([p["national"]] if isinstance(p.get("national"), dict) else []):
             safe(c.get("crest"), 512)
-        if n % 25 == 0:
-            print(f"jogadores: {n}/{len(players)}", flush=True)
-    if pool:
-        save("players.json", pool)
-    cr = Crests()
-    for q in jogador.BIG_CLUBS:
-        safe((cr.map.get(q) or {}).get("badge"), 512)
-    for c in load("clubs.json").get("clubs", {}).values():
+    for c in clubs.values():
         safe(c.get("crest"), 512)
-    for st in load("stadiums.json").get("stadiums", {}).values():
+    for st in stadiums.values():
         safe(st["photo"]["url"], 1600)
-    cups = load("cups.json") or {"cups": {}, "flags": {}}
-    for country, f in places.FLAG_FILE.items():
-        if country not in cups["flags"]:
-            ph = wiki.photo_info(f, 900)
-            if ph and safe(ph.url, 900):
-                cups["flags"][country] = ph.url
-    for c in places.WORLD_CUPS:
-        y = str(c["year"])
-        if y in cups["cups"]:
-            continue
-        fp = title_photo_info(c["final"])
-        sp = title_photo_info(c["scorer_title"]) if c.get("scorer_title") else None
-        if fp and not safe(fp["url"], 1400):
-            fp = None
-        if sp and not safe(sp["url"]):
-            sp = None
-        cups["cups"][y] = {"final_photo": fp, "scorer_photo": sp}
-        print(y, "final:", "ok" if fp else "-", "| artilheiro:", "ok" if sp else "-", flush=True)
-        save("cups.json", cups)
-    save("cups.json", cups)
+    cr = Crests()
+    for q in ("Q17479", "Q38568", "Q221695", "Q270995", "Q80987", "Q8682", "Q7156", "Q1543", "Q483020"):
+        safe((cr.map.get(q) or {}).get("badge"), 512)
     total = sum(f.stat().st_size for f in kit.VENDOR.glob("*"))
     print(f"pronto: {len(list(kit.VENDOR.glob('*')))} imagens, {total / 1e6:.1f} MB", flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

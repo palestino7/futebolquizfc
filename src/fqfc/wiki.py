@@ -244,6 +244,8 @@ class Spell:
     end: int | None  # None = ate hoje
     loan: bool
     club_qid: str | None = None
+    caps: int | None = None   # jogos (na ficha: so liga nacional, para clubes)
+    goals: int | None = None
 
 
 @dataclass
@@ -253,19 +255,51 @@ class Career:
     height_m: float | None = None
 
 
+def _int(raw: str) -> int | None:
+    raw = re.sub(r"<ref[^>]*>.*?</ref>|<ref[^>]*/>|<!--.*?-->", "", raw or "", flags=re.S)
+    m = re.match(r"\s*\(?\s*(\d{1,4})\s*\)?\s*$", raw.replace("{{0}}", ""))
+    return int(m.group(1)) if m else None
+
+
+def qualified_claims(e: dict, prop: str) -> list[dict]:
+    """Declaracoes com qualificadores: [{id, start, end, matches, goals, year}]."""
+    out = []
+    for c in e.get("claims", {}).get(prop, []):
+        v = c.get("mainsnak", {}).get("datavalue", {}).get("value")
+        if not isinstance(v, dict) or "id" not in v:
+            continue
+        q = c.get("qualifiers", {})
+
+        def qv(p: str):
+            for s in q.get(p, []):
+                dv = s.get("datavalue", {}).get("value")
+                if isinstance(dv, dict) and "amount" in dv:
+                    return int(float(dv["amount"]))
+                if isinstance(dv, dict) and "time" in dv:
+                    return int(dv["time"][1:5])
+            return None
+
+        out.append({"id": v["id"], "start": qv("P580"), "end": qv("P582"), "matches": qv("P1350"),
+                    "goals": qv("P1351"), "year": qv("P585")})
+    return out
+
+
 def career_from_infobox(box: dict[str, str]) -> Career:
     car = Career()
     for prefix, target in (("", car.clubs), ("national", car.national), ("national_", car.national)):
-        n = 1
-        while f"{prefix}years{n}" in box or f"{prefix}{'team' if prefix else 'clubs'}{n}" in box:
+        for n in range(1, 41):  # a ficha pode pular numeros (ex.: 1, 2, 4)
+            if f"{prefix}years{n}" not in box and f"{prefix}{'team' if prefix else 'clubs'}{n}" not in box:
+                continue
             key = f"{prefix}team{n}" if prefix else f"clubs{n}"
             club_raw = box.get(key, "")
             m = _LINK.search(club_raw)
             if m and not (prefix and re.search(r"under-|\bU-?\d\d|olympic|B team|amateur", m.group(1), re.I)):
                 start, end = _years(box.get(f"{prefix}years{n}", ""))
                 name = (m.group(2) or m.group(1)).strip()
-                target.append(Spell(m.group(1).strip(), name, start, end, "loan" in club_raw.lower() or "→" in club_raw))
-            n += 1
+                caps = _int(box.get(f"{prefix}caps{n}", ""))
+                goals = _int(box.get(f"{prefix}goals{n}", ""))
+                target.append(Spell(m.group(1).strip(), name, start, end, "loan" in club_raw.lower() or "→" in club_raw,
+                                    caps=caps, goals=goals))
     h = re.search(r"(\d\.\d\d)\s*m", box.get("height", "")) or re.search(r"\|m=(\d\.\d+)", box.get("height", ""))
     if not h:
         h2 = re.search(r"height\|m=(\d\.\d+)", box.get("height", ""))

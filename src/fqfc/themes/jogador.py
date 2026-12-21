@@ -292,13 +292,13 @@ def intruso(p: dict, seed: int, crests: dict[str, dict | None]) -> kit.Quiz | No
             put_text(img, letters[k], 1440, "Black", 54, ACCENT, alpha=ak, cx=xs[k])
 
     reel = Reel(
-        title=("QUAL É O", "INTRUSO?"), intro_say="Qual é o intruso?", seed=seed,
+        title=("EM QUE TIME ELE", "NUNCA JOGOU?"), intro_say="Em que time ele nunca jogou?", seed=seed,
         steps=[Step(f"Esse é o {nm}.", lambda img, lt, d: scene(img, lt, -9)),
                Step("Ele jogou em três desses quatro clubes.", lambda img, lt, d: scene(img, 9, lt)),
                Step("Mas em um deles, ele nunca jogou.", lambda img, lt, d: scene(img, 9, 9))],
-        climax_say="Qual é o intruso?", climax_text="A, B, C OU D?",
+        climax_say="Em qual desses ele nunca jogou?", climax_text="A, B, C OU D?",
         climax_draw=lambda img, tc: scene(img, 9, 9, tc))
-    return kit.Quiz("intruso", reel, f"Em qual desses clubes o {nm} NUNCA jogou? 🕵️", f"{ans} ({fake['name']})",
+    return kit.Quiz("nunca_jogou", reel, f"Em qual desses clubes o {nm} NUNCA jogou? 🕵️", f"{ans} ({fake['name']})",
                     [ans, fake["name"]], f"intruso:{p['qid']}", [f"📷 {p['photo']['credit']}"], HASHTAGS,
                     difficulty(p), rejects=[letters[k] for k in range(4) if opts[k] is not fake]
                     + [o["name"] for o in opts if o is not fake])

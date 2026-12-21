@@ -16,55 +16,55 @@
   {
    "id": "2026-12-26T19:00",
    "at": "2026-12-26T19:00:00-03:00",
-   "theme": "copa",
+   "theme": "que_final",
    "status": "pending"
   },
   {
    "id": "2026-12-27T19:00",
    "at": "2026-12-27T19:00:00-03:00",
-   "theme": "fundacao",
+   "theme": "quiz",
    "status": "pending"
   },
   {
    "id": "2026-12-28T19:00",
    "at": "2026-12-28T19:00:00-03:00",
-   "theme": "estadio",
+   "theme": "que_estadio",
    "status": "pending"
   },
   {
    "id": "2026-12-29T19:00",
    "at": "2026-12-29T19:00:00-03:00",
-   "theme": "pixelado",
+   "theme": "jogaram_juntos",
    "status": "pending"
   },
   {
    "id": "2026-12-30T19:00",
    "at": "2026-12-30T19:00:00-03:00",
-   "theme": "intruso",
+   "theme": "nunca_jogou",
    "status": "pending"
   },
   {
    "id": "2026-12-31T19:00",
    "at": "2026-12-31T19:00:00-03:00",
-   "theme": "pixelado",
+   "theme": "jogaram_juntos",
    "status": "pending"
   },
   {
    "id": "2027-01-01T19:00",
    "at": "2027-01-01T19:00:00-03:00",
-   "theme": "escudo_escondido",
+   "theme": "que_time",
    "status": "pending"
   },
   {
    "id": "2027-01-02T19:00",
    "at": "2027-01-02T19:00:00-03:00",
-   "theme": "duelo",
+   "theme": "quem_jogou_mais",
    "status": "pending"
   },
   {
    "id": "2027-01-03T19:00",
    "at": "2027-01-03T19:00:00-03:00",
-   "theme": "onde_nasceu",
+   "theme": "que_ano",
    "status": "pending"
   }
  ]

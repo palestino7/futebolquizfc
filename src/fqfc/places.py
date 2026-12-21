@@ -120,6 +120,7 @@ def build_club(qid: str, crest: dict) -> dict | None:
     country = wiki.claim_ids(e, "P17")[:1]
     cname = wiki.label(wiki.entities(country, props="labels")[country[0]]) if country else None
     return {"qid": qid, "name": wiki.label(e), "founded": founded_wd, "city": city, "stadium": stadium,
+            "stadium_qid": venue[0] if venue else None,
             "country": cname, "crest": crest["badge"], "fame": len(e.get("sitelinks", {})),
             "aliases": sorted({wiki.label(e), crest.get("team") or ""} - {""}
                               | {a["value"] for lg in ("pt", "en") for a in e.get("aliases", {}).get(lg, [])
