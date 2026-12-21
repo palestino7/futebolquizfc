@@ -1,0 +1,11 @@
+.env
+.venv/
+.cache/
+out/
+__pycache__/
+*.pyc
+*.mp4
+*.wav
+monitor/build/
+monitor/dist/
+monitor/icon.ico

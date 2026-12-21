@@ -1,0 +1,9 @@
+name = "futebolquizfc-despertador"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# UTC (Brasilia = UTC-3). Aos 40 e aos 10 minutos de cada hora: o Reel das 19h sai por volta das 18h45-18h55,
+# e o juiz responde o primeiro acerto em ate meia hora.
+crons = ["40,10 * * * *"]

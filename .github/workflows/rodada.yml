@@ -1,0 +1,70 @@
+name: Rodada
+
+# Publica o Reel da hora, roda o juiz dos comentarios, coleta metricas e, no domingo a noite, o analista.
+# Quem chama na hora certa e o despertador da Cloudflare (o agendamento do GitHub atrasa); o cron abaixo e reserva.
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Publicar agora o horario com este id (teste manual). Vazio = rodada normal."
+        required: false
+        default: ""
+      dry:
+        description: "Ensaio: renderiza mas nao publica"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "55 * * * *"
+
+concurrency:
+  group: rodada
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rodada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: cache-${{ github.run_id }}
+          restore-keys: cache-
+      - run: uv sync --frozen
+      - name: Rodada
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FORCE: ${{ inputs.force }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          args=()
+          if [ -n "$FORCE" ]; then args+=(--force "$FORCE"); fi
+          if [ "$DRY" = "true" ]; then args+=(--dry); fi
+          uv run python -m fqfc.run "${args[@]}"
+      - name: Guarda o estado
+        if: always()
+        run: |
+          git config user.name "futebolquizfc-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "estado: rodada ${{ github.run_number }} [skip ci]"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
+      - name: Video do ensaio
+        if: inputs.dry
+        uses: actions/upload-artifact@v4
+        with:
+          name: ensaio
+          path: out/
+          retention-days: 3
