@@ -1,0 +1,71 @@
+{
+ "start": "2026-12-24",
+ "slots": [
+  {
+   "id": "2026-12-24T19:00",
+   "at": "2026-12-24T19:00:00-03:00",
+   "theme": "fundacao",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-25T19:00",
+   "at": "2026-12-25T19:00:00-03:00",
+   "theme": "verdade_mentira",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-26T19:00",
+   "at": "2026-12-26T19:00:00-03:00",
+   "theme": "copa",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-27T19:00",
+   "at": "2026-12-27T19:00:00-03:00",
+   "theme": "trajetoria",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-28T19:00",
+   "at": "2026-12-28T19:00:00-03:00",
+   "theme": "estadio",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-29T19:00",
+   "at": "2026-12-29T19:00:00-03:00",
+   "theme": "pixelado",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-30T19:00",
+   "at": "2026-12-30T19:00:00-03:00",
+   "theme": "intruso",
+   "status": "pending"
+  },
+  {
+   "id": "2026-12-31T19:00",
+   "at": "2026-12-31T19:00:00-03:00",
+   "theme": "pixelado",
+   "status": "pending"
+  },
+  {
+   "id": "2027-01-01T19:00",
+   "at": "2027-01-01T19:00:00-03:00",
+   "theme": "escudo_escondido",
+   "status": "pending"
+  },
+  {
+   "id": "2027-01-02T19:00",
+   "at": "2027-01-02T19:00:00-03:00",
+   "theme": "duelo",
+   "status": "pending"
+  },
+  {
+   "id": "2027-01-03T19:00",
+   "at": "2027-01-03T19:00:00-03:00",
+   "theme": "onde_nasceu",
+   "status": "pending"
+  }
+ ]
+}
