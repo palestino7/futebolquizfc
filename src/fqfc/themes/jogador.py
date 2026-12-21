@@ -50,7 +50,7 @@ def short(p: dict) -> str:
 
 def punch(t: float) -> float:
     """Escala de entrada com 'soco' de zoom (mesmo efeito aprovado no piloto); visivel desde o quadro 0."""
-    return 1.12 - 0.12 * ease_back(t / 0.5)
+    return 1.06 - 0.06 * ease_back(t / 0.5)
 
 
 def player_photo(p: dict) -> Image.Image | None:
@@ -267,10 +267,10 @@ def intruso(p: dict, seed: int, crests: dict[str, dict | None]) -> kit.Quiz | No
     def scene(img: Image.Image, t: float, t_crests: float, tc: float = -1) -> None:
         put(img, scaled(card, punch(t)), W / 2, 820)
         na = 1.0 if tc < 0 else 1 - ease(tc / 0.3)
-        put_text(img, nm.upper(), 1170, "Black", 64, WHITE, alpha=na)
+        put_text(img, nm.upper(), 1182, "Black", 64, WHITE, alpha=na)
         if tc >= 0:
             q = ease((tc - 0.3) / 0.35)
-            put_text(img, "A, B, C OU D?", 1170 + (1 - q) * 14, "Black", 72, ACCENT, alpha=q)
+            put_text(img, "A, B, C OU D?", 1182 + (1 - q) * 14, "Black", 72, ACCENT, alpha=q)
         for k in range(4):
             ak = ease((t_crests - k * 0.3) / 0.35)
             s_ = 1.25 - 0.25 * ease_back((t_crests - k * 0.3) / 0.5)
@@ -321,7 +321,7 @@ def verdade_mentira(p: dict, seed: int, crests: dict[str, dict | None]) -> kit.Q
 
     def scene(img: Image.Image, t: float, t2: float, tc: float = -1) -> None:
         put(img, scaled(card, punch(t)), W / 2, 790)
-        put_text(img, nm.upper(), 1150, "Black", 64, WHITE)
+        put_text(img, nm.upper(), 1162, "Black", 64, WHITE)
         b = ease(t2 / 0.4)
         put(img, scaled(stmt, 1.15 - 0.15 * ease_back(t2 / 0.5)), W / 2, 1285, alpha=b)
         if tc >= 0:
@@ -414,7 +414,7 @@ def onde_nasceu(p: dict, seed: int) -> kit.Quiz | None:
 
     def scene(img: Image.Image, t: float, t3: float, tc: float = -1) -> None:
         put(img, scaled(card, punch(t)), W / 2, 790)
-        put_text(img, nm.upper(), 1135, "Black", 62, WHITE)
+        put_text(img, nm.upper(), 1150, "Black", 62, WHITE)
         for k in range(3):
             ak = ease((t3 - k * 0.25) / 0.35)
             s_ = 1 + (0.03 * math.sin(tc * 6 + k * 1.3) if tc >= 0 else 0)

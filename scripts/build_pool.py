@@ -47,7 +47,11 @@ def main(limit: int) -> None:
     pool = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"players": {}, "rejected": []}
     cands: dict[str, int] = {}
     for cat in CATEGORIES:
-        titles = category_titles(cat)
+        try:
+            titles = category_titles(cat)
+        except RuntimeError as exc:
+            print(f"{cat}: pulei ({exc})", flush=True)
+            continue
         print(f"{cat}: {len(titles)}", flush=True)
         for t, q in wiki.link_qids(titles).items():
             cands[q] = cands.get(q, 0) + 1

@@ -25,13 +25,14 @@ FREE_LICENSES = ("cc0", "cc by", "cc-by", "public domain", "pd", "attribution")
 
 _client = httpx.Client(headers=UA, timeout=60, follow_redirects=True)
 _last_call = [0.0]
+_gap = [0.5]  # intervalo entre pedidos; aumenta sozinho se a Wikimedia pedir calma (429)
 
 
 def get_json(url: str, **params: Any) -> dict:
     params.setdefault("format", "json")
     status = None
-    for attempt in range(8):
-        wait = 0.35 - (time.time() - _last_call[0])  # educado com as APIs da Wikimedia
+    for attempt in range(12):
+        wait = _gap[0] - (time.time() - _last_call[0])  # educado com as APIs da Wikimedia
         if wait > 0:
             time.sleep(wait)
         try:
@@ -43,7 +44,8 @@ def get_json(url: str, **params: Any) -> dict:
             if r.status_code not in (429, 500, 502, 503, 504):
                 r.raise_for_status()
             if r.status_code == 429:
-                time.sleep(float(r.headers.get("retry-after", "10") or 10))
+                _gap[0] = min(4.0, _gap[0] * 2)
+                time.sleep(min(120.0, float(r.headers.get("retry-after", "10") or 10)))
         except (httpx.TimeoutException, httpx.NetworkError):
             pass
         time.sleep(3 * (attempt + 1))
