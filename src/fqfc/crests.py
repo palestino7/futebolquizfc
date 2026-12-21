@@ -41,6 +41,15 @@ def _search(name: str) -> list[dict]:
     raise RuntimeError(f"TheSportsDB indisponivel para {name!r}")
 
 
+UK = {"england", "scotland", "wales", "northern ireland"}
+
+
+def _same_country(wikidata_en: str, sportsdb: str) -> bool:
+    """Wikidata diz 'United Kingdom' para clubes ingleses; o TheSportsDB diz 'England'."""
+    a, b = _norm(wikidata_en), _norm(sportsdb)
+    return a == b or (a == "united kingdom" and b in UK)
+
+
 class Crests:
     """Mapa QID -> {badge, formed, team}. Salvo em data/crests.json (vai junto no repositorio)."""
 
@@ -56,6 +65,9 @@ class Crests:
         if qid in self.map:
             return self.map[qid]
         found = None
+        from fqfc.data import nice  # nome como o torcedor fala: 'Club Atletico River Plate' -> 'River Plate'
+
+        names = list(dict.fromkeys([n for n in names if n] + [nice(n) for n in names if n]))
         wanted = {_norm(n) for n in names if n}
         for name in dict.fromkeys(n for n in names if n):
             for t in _search(name):
@@ -63,7 +75,7 @@ class Crests:
                     continue
                 if not t.get("strBadge"):
                     continue
-                if country_en and t.get("strCountry") and _norm(t["strCountry"]) != _norm(country_en):
+                if country_en and t.get("strCountry") and not _same_country(country_en, t["strCountry"]):
                     continue
                 cand = {_norm(t.get("strTeam", ""))} | {_norm(x) for x in (t.get("strTeamAlternate") or "").split(",")}
                 if not (cand & wanted):

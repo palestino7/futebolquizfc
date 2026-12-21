@@ -1,0 +1,590 @@
+{
+ "trophies": {
+  "copa_do_mundo": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/FIFA_World_Cup_Trophy_photo_by_Djuradj_Vujcic.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "credit": "Djuradj Vujcic / Wikimedia Commons (CC BY 2.0)",
+   "file": "FIFA World Cup Trophy photo by Djuradj Vujcic.jpg",
+   "crop": [
+    0.24,
+    0.06,
+    0.76,
+    0.93
+   ]
+  },
+  "champions": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/30/2005_Champions_League_trophy_in_Anfield_museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "credit": "Jprw / Wikimedia Commons (CC0)",
+   "file": "2005 Champions League trophy in Anfield museum.jpg",
+   "crop": [
+    0.04,
+    0.1,
+    0.98,
+    0.86
+   ]
+  },
+  "libertadores": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Taca-libertadores-2021-exibicao-palmeiras.jpg/960px-Taca-libertadores-2021-exibicao-palmeiras.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "NullReason / Wikimedia Commons (CC BY-SA 4.0)",
+   "file": "Taca-libertadores-2021-exibicao-palmeiras.jpg",
+   "crop": [
+    0.3,
+    0.2,
+    0.76,
+    0.86
+   ]
+  },
+  "copa_do_brasil": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Trof%C3%A9u_Copa_do_Brasil_2013_CR_Flamengo.jpg/960px-Trof%C3%A9u_Copa_do_Brasil_2013_CR_Flamengo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Humates1996 / Wikimedia Commons (CC BY-SA 4.0)",
+   "file": "Troféu Copa do Brasil 2013 CR Flamengo.jpg",
+   "crop": [
+    0.04,
+    0.09,
+    0.78,
+    0.82
+   ]
+  },
+  "brasileirao": {
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Trof%C3%A9u_do_Campeonato_Brasileiro_de_2019.jpg/960px-Trof%C3%A9u_do_Campeonato_Brasileiro_de_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "credit": "Humates1996 / Wikimedia Commons (CC BY-SA 4.0)",
+   "file": "Troféu do Campeonato Brasileiro de 2019.jpg",
+   "crop": [
+    0.27,
+    0.18,
+    0.68,
+    0.57
+   ]
+  }
+ },
+ "flags": {
+  "Portugal": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Flag_of_Portugal_%28official%29.svg/960px-Flag_of_Portugal_%28official%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Roménia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Flag_of_Romania.svg/960px-Flag_of_Romania.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Equador": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Flag_of_Ecuador.svg/960px-Flag_of_Ecuador.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Alemanha": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Flag_of_Germany.svg/960px-Flag_of_Germany.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Itália": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Flag_of_Italy.svg/960px-Flag_of_Italy.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Espanha": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Flag_of_Spain.svg/960px-Flag_of_Spain.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Paraguai": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Flag_of_Paraguay.svg/960px-Flag_of_Paraguay.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Uruguai": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Flag_of_Uruguay.svg/960px-Flag_of_Uruguay.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Checoslováquia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Flag_of_the_Czech_Republic.svg/960px-Flag_of_the_Czech_Republic.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Hungria": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Flag_of_Hungary.svg/960px-Flag_of_Hungary.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Suécia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Flag_of_Sweden.svg/960px-Flag_of_Sweden.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Bélgica": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Flag_of_Belgium.svg/960px-Flag_of_Belgium.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Grécia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Flag_of_Greece.svg/960px-Flag_of_Greece.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Peru": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Flag_of_Peru.svg/960px-Flag_of_Peru.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "França": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Flag_of_France.svg/960px-Flag_of_France.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Mónaco": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Flag_of_Monaco.svg/960px-Flag_of_Monaco.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Sérvia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Flag_of_Serbia.svg/960px-Flag_of_Serbia.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Chile": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Flag_of_Chile.svg/960px-Flag_of_Chile.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Reino Unido": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Flag_of_the_United_Kingdom_%283-5%29.svg/960px-Flag_of_the_United_Kingdom_%283-5%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Argentina": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Flag_of_Argentina.svg/960px-Flag_of_Argentina.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Croácia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Flag_of_Croatia.svg/960px-Flag_of_Croatia.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Colômbia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Colombia.svg/960px-Flag_of_Colombia.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Países Baixos": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Flag_of_the_Netherlands.svg/960px-Flag_of_the_Netherlands.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Brasil": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Flag_of_Brazil.svg/960px-Flag_of_Brazil.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "México": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Flag_of_Mexico.svg/960px-Flag_of_Mexico.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Suíça": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Flag_of_Switzerland.svg/960px-Flag_of_Switzerland.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Inglaterra": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Flag_of_England.svg/960px-Flag_of_England.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Alemanha Ocidental": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Flag_of_Germany.svg/960px-Flag_of_Germany.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Estados Unidos": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Flag_of_the_United_States.svg/960px-Flag_of_the_United_States.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Coreia do Sul": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Flag_of_South_Korea.svg/960px-Flag_of_South_Korea.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Japão": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Flag_of_Japan.svg/960px-Flag_of_Japan.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "África do Sul": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Flag_of_South_Africa.svg/960px-Flag_of_South_Africa.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Rússia": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Flag_of_Russia.svg/960px-Flag_of_Russia.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Catar": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Flag_of_Qatar.svg/960px-Flag_of_Qatar.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "Holanda": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Flag_of_the_Netherlands.svg/960px-Flag_of_the_Netherlands.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+ },
+ "venues": {
+  "Q676004": {
+   "name": "Estádio Wankdorf",
+   "city": "Berna",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Jack_Metzger_%E2%80%93_Stadion_Wankdorf_1959_%28Com_M08-0275-0002%29.jpg/1920px-Jack_Metzger_%E2%80%93_Stadion_Wankdorf_1959_%28Com_M08-0275-0002%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Jack Metzger / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q498245": {
+   "name": "Estádio Centenario",
+   "city": "Montevidéu",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Estadio_Centenario_%28vista_a%C3%A9rea%29.jpg/1920px-Estadio_Centenario_%28vista_a%C3%A9rea%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Marcelo Campi from Costa de Oro, Uruguay / Wikimedia Commons (CC BY-SA 2.0)"
+   }
+  },
+  "Q155174": {
+   "name": "Maracanã",
+   "city": "Rio de Janeiro",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Maracana_2022.jpg/1920px-Maracana_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Arne Müseler / Wikimedia Commons (CC BY-SA 3.0 de)"
+   }
+  },
+  "Q133566": {
+   "name": "San Siro",
+   "city": "Milão",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Stadio_Meazza_2021_3.jpg/1920px-Stadio_Meazza_2021_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Prelvini / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q159848": {
+   "name": "Camp Nou",
+   "city": "Barcelona",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Camp_Nou_aerial_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Oh-Barcelona.com from Barcelona, Spain / Wikimedia Commons (CC BY 2.0)"
+   }
+  },
+  "Q204496": {
+   "name": "Millennium Stadium",
+   "city": "Cardiff",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Principality_Stadium_May_3%2C_2016.jpg/1920px-Principality_Stadium_May_3%2C_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Clint Budd from About 15 miles North of Swansea, Wales / Wikimedia Commons (CC BY 2.0)"
+   }
+  },
+  "Q164027": {
+   "name": "Santiago Bernabéu",
+   "city": "Madrid",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Estadio_Santiago_Bernab%C3%A9u_Madrid.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Zoser / Wikimedia Commons (CC BY 4.0)"
+   }
+  },
+  "Q754502": {
+   "name": "Estádio Olímpico Yves-du-Manoir",
+   "city": "Colombes",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Netherlands_vs._Germany%2C_2024_Summer_Olympics_men%27s_field_hockey%2C_2024-08-08_-_1.jpg/1920px-Netherlands_vs._Germany%2C_2024_Summer_Olympics_men%27s_field_hockey%2C_2024-08-08_-_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "DarDarCH / Wikimedia Commons (CC0)"
+   }
+  },
+  "Q622671": {
+   "name": "Estádio Rei Baudouin",
+   "city": "Região de Bruxelas-Capital",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Stade_Roi_Baudouin.JPG/1920px-Stade_Roi_Baudouin.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Joni-Fuego / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q275429": {
+   "name": "Estádio Ramón Sánchez Pizjuán",
+   "city": "Sevilha",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/2022-10-25_1_Estadio_Ram%C3%B3n_S%C3%A1nchez_Pizju%C3%A1n_%28Sevilla_FC%29.jpg/1920px-2022-10-25_1_Estadio_Ram%C3%B3n_S%C3%A1nchez_Pizju%C3%A1n_%28Sevilla_FC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Niels98 / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q207109": {
+   "name": "Amsterdam ArenA",
+   "city": "Amesterdão",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Arena%2C_Ajax_stadion%2C_Amsterdam.JPG/1920px-Arena%2C_Ajax_stadion%2C_Amsterdam.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Alf van Beem / Wikimedia Commons (CC0)"
+   }
+  },
+  "Q478000": {
+   "name": "Estádio Estrela Vermelha",
+   "city": "Belgrado",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Zvezda_stadion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Isimic / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q503319": {
+   "name": "Estádio Olímpico de Amsterdã",
+   "city": "Amesterdão",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/OS-Amsterdam.JPG/1920px-OS-Amsterdam.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Arch / Wikimedia Commons (Public domain)"
+   }
+  },
+  "Q594994": {
+   "name": "Estádio Nacional de Chile",
+   "city": "Santiago",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Estadio_Nacional_-_A741105.jpg/1920px-Estadio_Nacional_-_A741105.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Rjcastillo / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q1369426": {
+   "name": "Estadio Monumental U",
+   "city": "Lima",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Estadio_Monumental_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Sigloestadio21 / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q328698": {
+   "name": "Estádio San Nicola",
+   "city": "Bari",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Stadiosannicola2023.jpg/1920px-Stadiosannicola2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Cianciola Fabio / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q183529": {
+   "name": "Estádio Olímpico de Kiev",
+   "city": "Kiev",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Kyiv_NSC_Olimpiyskyi_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Валерий Дед / Wikimedia Commons (CC BY 3.0)"
+   }
+  },
+  "Q39069592": {
+   "name": "Puskás Aréna",
+   "city": "Budapeste",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Pusk%C3%A1s_Ar%C3%A9na_05.jpg/1920px-Pusk%C3%A1s_Ar%C3%A9na_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "OD Pictures / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q13205": {
+   "name": "Stade de France",
+   "city": "Saint-Denis",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/StadeFranceNationsLeague2018.jpg/1920px-StadeFranceNationsLeague2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Darthvadrouw / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q725623": {
+   "name": "Estádio Råsunda",
+   "city": "comuna da Solna",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/R%C3%A5sunda_February_2013_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Arild Vågen / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q189663": {
+   "name": "Estádio Olímpico de Atenas",
+   "city": "Atenas",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Olympic_flame_at_opening_ceremony_2004.jpg/1920px-Olympic_flame_at_opening_ceremony_2004.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "I, Alterego, took this photo and release under the terms of the GNU Free Documen / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q10862290": {
+   "name": "MetLife Stadium",
+   "city": "East Rutherford",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/New_Meadowlands_Stadium_Mezz_Corner.jpg/1920px-New_Meadowlands_Stadium_Mezz_Corner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "babyknight / Wikimedia Commons (CC BY 2.0)"
+   }
+  },
+  "Q131610": {
+   "name": "Estádio Olímpico de Munique",
+   "city": "Munique",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Blick_vom_Olympiaberg_auf_das_Olympiastadion.jpg/1920px-Blick_vom_Olympiaberg_auf_das_Olympiastadion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Amrei-Marie / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q271454": {
+   "name": "Estádio do Dragão",
+   "city": "Porto",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Est%C3%A1dio_do_Drag%C3%A3o_%288468978586%29.jpg/1920px-Est%C3%A1dio_do_Drag%C3%A3o_%288468978586%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Edgar Jiménez from Porto, Portugal / Wikimedia Commons (CC BY-SA 2.0)"
+   }
+  },
+  "Q43279": {
+   "name": "Estádio de Wembley",
+   "city": "Londres",
+   "photo": null
+  },
+  "Q193651": {
+   "name": "Hampden Park",
+   "city": "Glasgow",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Hampden_Park_%28Glasgow%29_aerial_view_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Dan Kearney, cropped by Blackcat / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q221122": {
+   "name": "Estádio Olímpico Atatürk",
+   "city": "Istambul",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Trabzonspor_vs_Altay%2C_15.05.2022%2C_Istanbul.jpg/1920px-Trabzonspor_vs_Altay%2C_15.05.2022%2C_Istanbul.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Myrat / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q128468": {
+   "name": "Estádio de Wembley",
+   "city": "Londres",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/London_Wembley.jpg/1920px-London_Wembley.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Arne Müseler / Wikimedia Commons (CC BY-SA 3.0 de)"
+   }
+  },
+  "Q320454": {
+   "name": "Estádio Azteca",
+   "city": "Cidade do México",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Vista_a%C3%A9rea_del_Estadio_Azteca_-_2026_-_02.jpg/1920px-Vista_a%C3%A9rea_del_Estadio_Azteca_-_2026_-_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "ProtoplasmaKid / Wikimedia Commons (CC BY 4.0)"
+   }
+  },
+  "Q202163": {
+   "name": "Estádio Lujniki",
+   "city": "Moscovo",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/LuzhnikiStadium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Government of Moscow Press centre / Wikimedia Commons (CC BY 4.0)"
+   }
+  },
+  "Q152349": {
+   "name": "MHPArena",
+   "city": "Estugarda",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/Blick_vom_Rotenberg_Stadion.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Xocolatl (talk) 09:17, 21 June 2011 (UTC) / Wikimedia Commons (CC0)"
+   }
+  },
+  "Q642958": {
+   "name": "Estádio Nacional do PNF",
+   "city": "Roma",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Roma_Stadio_Nazionale_1934.jpg/1920px-Roma_Stadio_Nazionale_1934.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Italian Football Federation / Wikimedia Commons (Public domain)"
+   }
+  },
+  "Q150961": {
+   "name": "Veltins-Arena",
+   "city": "Gelsenkirchen",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Gelsenkirchen_-_Schalker_Feld_-_AufSchalke_26_ies.jpg/1920px-Gelsenkirchen_-_Schalker_Feld_-_AufSchalke_26_ies.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Frank Vincentz / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q1186333": {
+   "name": "Estádio Nacional Lusail",
+   "city": "Lusail",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Br%C3%A9sil_vs_Serbie.jpg/1920px-Br%C3%A9sil_vs_Serbie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Adnen1985 / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q276354": {
+   "name": "Estádio Mâs Monumental",
+   "city": "Buenos Aires",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/RiverPlateStadium.jpg/1920px-RiverPlateStadium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fulviusbsas / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q1369687": {
+   "name": "Estadio Metropolitano",
+   "city": "Madrid",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Wanda-Metropolitano.jpg/1920px-Wanda-Metropolitano.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Fernandopascullo / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q1369436": {
+   "name": "Estádio Monumental Isidro Romero Carbo",
+   "city": "Guaiaquil",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Estadio_BSC.jpg/1920px-Estadio_BSC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "GabrielEche / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q193431": {
+   "name": "Parc des Princes",
+   "city": "Paris",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Paris_Parc_des_Princes_1.jpg/1920px-Paris_Parc_des_Princes_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Валерий Дед / Wikimedia Commons (CC BY 3.0)"
+   }
+  },
+  "Q159884": {
+   "name": "Estádio Olímpico de Roma",
+   "city": "Roma",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Stadio_Olimpico_2024.jpg/1920px-Stadio_Olimpico_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Messapi, cropped by Blackcat / Wikimedia Commons (CC BY-SA 4.0)"
+   }
+  },
+  "Q83457": {
+   "name": "Estádio Old Trafford",
+   "city": "Manchester",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Old_Traford.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Øyvind Vik / Wikimedia Commons (Public domain)"
+   }
+  },
+  "Q330298": {
+   "name": "Estádio De Kuip",
+   "city": "Roterdão",
+   "photo": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/StadionFeyenoord.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "credit": "Author and original uploader was ART at nl.wikipedia / Wikimedia Commons (Public domain)"
+   }
+  },
+  "Q7875112": {
+   "name": "Estádio da Luz",
+   "city": "Lisboa",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/LuzLissabon.jpg/1920px-LuzLissabon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Massimo Catarinella / Wikimedia Commons (CC BY 3.0)"
+   }
+  },
+  "Q151374": {
+   "name": "Estádio Olímpico de Berlim",
+   "city": "Berlim",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Olympiastadion_Berlin_2015.jpg/1920px-Olympiastadion_Berlin_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Thomas Wolf, www.foto-tw.de / Wikimedia Commons (CC BY-SA 3.0 de)"
+   }
+  },
+  "Q163521": {
+   "name": "Soccer City",
+   "city": "Joanesburgo",
+   "photo": null
+  },
+  "Q185741": {
+   "name": "Ernst-Happel-Stadion",
+   "city": "Viena",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Euro_2008_ernst_happel_stadium_vienna_2.jpg/1920px-Euro_2008_ernst_happel_stadium_vienna_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Arne Müseler / Wikimedia Commons (CC BY-SA 3.0 de)"
+   }
+  },
+  "Q116601": {
+   "name": "Estádio Internacional de Yokohama",
+   "city": "Yokohama",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Nissan_International_Stadium_Yokohama.jpg/1920px-Nissan_International_Stadium_Yokohama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Arne Müseler / Wikimedia Commons (CC BY-SA 3.0 de)"
+   }
+  },
+  "Q127429": {
+   "name": "Allianz Arena",
+   "city": "Munique",
+   "photo": null
+  },
+  "Q1327324": {
+   "name": "Estádio Nacional do Jamor",
+   "city": "Lisboa",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/StadionJamor.JPG/1920px-StadionJamor.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Koshelyev / Wikimedia Commons (CC BY-SA 3.0)"
+   }
+  },
+  "Q582280": {
+   "name": "Rose Bowl",
+   "city": "Pasadena",
+   "photo": {
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/2018.06.17_Over_the_Rose_Bowl%2C_Pasadena%2C_CA_USA_0039_%2842855669451%29_%28cropped%29.jpg/1920px-2018.06.17_Over_the_Rose_Bowl%2C_Pasadena%2C_CA_USA_0039_%2842855669451%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "credit": "Ted Eytan / Wikimedia Commons (CC BY-SA 2.0)"
+   }
+  }
+ },
+ "awards": {
+  "ballon": {
+   "1956": "Q216140",
+   "1957": "Q164546",
+   "1958": "Q123118",
+   "1959": "Q164546",
+   "1960": "Q270367",
+   "1961": "Q220700",
+   "1962": "Q223158",
+   "1963": "Q167828",
+   "1964": "Q233565",
+   "1965": "Q162043",
+   "1966": "Q171583",
+   "1967": "Q201534",
+   "1968": "Q164521",
+   "1969": "Q230046",
+   "1970": "Q43744",
+   "1971": "Q17163",
+   "1972": "Q4457",
+   "1973": "Q17163",
+   "1974": "Q17163",
+   "1975": "Q186691",
+   "1976": "Q4457",
+   "1977": "Q153463",
+   "1978": "Q152832",
+   "1979": "Q152832",
+   "1980": "Q152871",
+   "1981": "Q152871",
+   "1982": "Q178628",
+   "1983": "Q4261",
+   "1984": "Q4261",
+   "1985": "Q4261",
+   "1986": "Q311410",
+   "1987": "Q173972",
+   "1988": "Q483629",
+   "1989": "Q483629",
+   "1990": "Q36386",
+   "1991": "Q13494",
+   "1992": "Q483629",
+   "1993": "Q67964",
+   "1994": "Q187125",
+   "1995": "Q173139",
+   "1996": "Q57183",
+   "1997": "Q529207",
+   "1998": "Q1835",
+   "1999": "Q483577",
+   "2000": "Q483145",
+   "2001": "Q128829",
+   "2002": "Q529207",
+   "2003": "Q171295",
+   "2004": "Q41244",
+   "2005": "Q39444",
+   "2006": "Q102027",
+   "2007": "Q531814",
+   "2008": "Q11571",
+   "2009": "Q615",
+   "2010": "Q615",
+   "2011": "Q615",
+   "2012": "Q615",
+   "2013": "Q11571",
+   "2014": "Q11571",
+   "2015": "Q615",
+   "2016": "Q11571",
+   "2017": "Q11571",
+   "2018": "Q483837",
+   "2019": "Q615",
+   "2021": "Q615",
+   "2022": "Q1912",
+   "2023": "Q615",
+   "2024": "Q20994118",
+   "2025": "Q20851003"
+  },
+  "fifa": {
+   "1991": "Q36386",
+   "1992": "Q483629",
+   "1993": "Q67964",
+   "1994": "Q178649",
+   "1995": "Q173139",
+   "1996": "Q529207",
+   "1997": "Q529207",
+   "1998": "Q1835",
+   "1999": "Q483577",
+   "2000": "Q1835",
+   "2001": "Q483145",
+   "2002": "Q529207",
+   "2003": "Q1835",
+   "2004": "Q39444",
+   "2005": "Q39444",
+   "2006": "Q102027",
+   "2007": "Q531814",
+   "2008": "Q11571",
+   "2009": "Q615",
+   "2010": "Q615",
+   "2011": "Q615",
+   "2012": "Q615",
+   "2013": "Q11571",
+   "2014": "Q11571",
+   "2015": "Q615",
+   "2016": "Q11571",
+   "2017": "Q11571",
+   "2018": "Q483837",
+   "2019": "Q615",
+   "2020": "Q151269",
+   "2021": "Q151269",
+   "2022": "Q615",
+   "2023": "Q615",
+   "2024": "Q28973866"
+  }
+ }
+}

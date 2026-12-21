@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 
 from fqfc import art
 from fqfc.awards import AWARD_NAMES
-from fqfc.bank import NOW, Opt, Question, de, pname
+from fqfc.bank import NOW, Fx, Opt, Question, de, ed_facts, em_cidade, pname, tn, who
 from fqfc.data import BASE, T_ART, T_NAMES
 from fqfc.render import (ACCENT, INK, WHITE, W, Reel, Step, clamp01, ease, ease_back, font, glossy_qmark, put,
                          put_text, scaled, shadowed, text_img)
@@ -37,7 +37,15 @@ def vis(kind: str, url: str, w: int, h: int) -> Image.Image:
         return art.flag_card(kit.image(url, 900), min(w, int(h * 1.5)))
     if kind == "stadium":
         return art.card(kit.image(url, 1600), w, h)
-    return art.card(kit.image(url, 960), w, h)  # photo / trophy
+    im = kit.image(url, 960)
+    if kind == "trophy":  # recorte so na taca (sem vitrine, placa com ano ou marca)
+        crop = next((tr.get("crop") for tr in BASE.extras["trophies"].values() if tr["url"] == url), None)
+        if crop:
+            im = im.crop((int(crop[0] * im.width), int(crop[1] * im.height), int(crop[2] * im.width),
+                          int(crop[3] * im.height)))
+        k = min(w / im.width, h / im.height)  # taca inteira: o cartao segue o formato do recorte
+        return art.card(im, int(im.width * k), int(im.height * k))
+    return art.card(im, w, h)  # photo
 
 
 def row(ims: list[Image.Image], gap: int = 40, sep: str | None = None) -> Image.Image:
@@ -101,6 +109,18 @@ def chip(letter: str, opt: Opt, width: int = 860, height: int = 104) -> Image.Im
     return shadowed(im, strength=0.3, offset=8, blur=12)
 
 
+def put_caption(img: Image.Image, text: str, y: float, size: int, alpha: float) -> float:
+    """Legenda centralizada; se nao cabe numa linha, quebra em duas (menor). Devolve a altura extra usada."""
+    if text_img(text, "Black", size, WHITE).width <= 980:
+        put_text(img, text, y, "Black", size, WHITE, alpha=alpha, max_w=980)
+        return 0
+    size2 = int(size * 0.82)
+    lines = wrap(text, size2, 960, "Black")[:2]
+    for k, ln in enumerate(lines):
+        put_text(img, ln, y + k * size2 * 1.12, "Black", size2, WHITE, alpha=alpha, max_w=980)
+    return size2 * 1.12 * (len(lines) - 1)
+
+
 @dataclass
 class F:
     """Um fato narrado: frase, imagem do fato, legenda e sublegenda."""
@@ -119,7 +139,7 @@ def facts_reel(title: tuple[str, str], intro_say: str, facts: list[F], climax_sa
     """Sequencia de fatos. Com 'hero' (escudo/estadio misterioso): ele fica no alto e os fatos aparecem embaixo."""
 
     def draw_hero(img: Image.Image, t: float) -> None:
-        put(img, scaled(hero, 1 + 0.012 * math.sin(t * 2.2)), W / 2, 700)
+        put(img, scaled(hero, 1 + 0.012 * math.sin(t * 2.2)), W / 2, 690)
 
     def make(i: int):
         f = facts[i]
@@ -129,16 +149,16 @@ def facts_reel(title: tuple[str, str], intro_say: str, facts: list[F], climax_sa
             if hero is not None:
                 draw_hero(img, lt + i * 3)
                 if f.visual is not None:
-                    put(img, scaled(f.visual, s), W / 2, 1075, alpha=a)
-                cy, sy, size = 1280, 1350, 58
+                    put(img, scaled(f.visual, s), W / 2, 1100, alpha=a)
+                cy, sy, size = 1300, 1365, 58
             else:
                 if f.visual is not None:
                     put(img, scaled(f.visual, s * (1 + 0.025 * clamp01(lt / max(dur, 0.5)))), W / 2, 820, alpha=a)
                 cy, sy, size = 1265, 1342, 64
             q = ease((lt - 0.12) / 0.32)
-            put_text(img, f.caption, cy + (1 - q) * 26, "Black", size, WHITE, alpha=q, max_w=980)
+            extra = put_caption(img, f.caption, cy + (1 - q) * 26, size, q)
             if f.sub:
-                put_text(img, f.sub, sy + (1 - q) * 26, "ExtraBold", 40, ACCENT, alpha=q, max_w=960)
+                put_text(img, f.sub, sy + extra + (1 - q) * 26, "ExtraBold", 40, ACCENT, alpha=q, max_w=960)
         return draw
 
     climax = None
@@ -152,6 +172,21 @@ def facts_reel(title: tuple[str, str], intro_say: str, facts: list[F], climax_sa
 
     return Reel(title=title, intro_say=intro_say, seed=seed, steps=[Step(f.say, make(i)) for i, f in enumerate(facts)],
                 climax_say=climax_say, climax_text=climax_text, climax_draw=climax)
+
+
+def fx_to_f(x: Fx, box: int = 420) -> F:
+    ims = []
+    for kind, url in x.vis[:2]:
+        try:
+            ims.append(vis(kind, url, 820 if kind == "stadium" else box if len(x.vis) == 1 else 300,
+                           520 if kind == "stadium" else int(box * 1.2) if len(x.vis) == 1 else 300))
+        except Exception:  # noqa: BLE001 - sem a imagem, fica so a legenda
+            pass
+    if ims:
+        visual = row(ims, 40, x.sep if len(ims) == 2 else None)
+    else:
+        visual = big_text(x.big, 170) if x.big else None
+    return F(x.say, visual, x.caption, x.sub)
 
 
 def years_reject(y: int) -> list[str]:
@@ -176,31 +211,36 @@ def que_final(e: dict, seed: int) -> kit.Quiz | None:
     e1, e2, ec = emblem(c1, 300), emblem(c2, 300), emblem(champ, 420)
     if not (e1 and e2 and ec):
         return None
-    T = T_NAMES[t]
-    sel = "a seleção d" if nat else ""
+    T = tn(t, y)
     facts = [F(f"Uma final {de(t)} {T}.", vis("trophy", tr["url"], 420, 540), T.upper(), "UMA FINAL HISTÓRICA"),
-             F(f"De um lado, {sel}{a_(c1['name'])} {c1['name']}. Do outro, {sel}{a_(c2['name'])} {c2['name']}.",
+             F(f"De um lado, {who(t, c1['name'])}. Do outro, {who(t, c2['name'])}.",
                row([e1, e2], 30, "x"), f"{c1['name']} x {c2['name']}".upper())]
-    if f.get("single"):
+    if f.get("single") and f.get("score1") is not None:
         s1, s2 = f["score1"], f["score2"]
         if f.get("penalties"):
-            say, sub = f"Empate em {s1} a {s2}, e decisão nos pênaltis.", f"PÊNALTIS: {f['penalties']}"
+            say = f"Empate em {s1} a {s2}, e decisão nos pênaltis."
+            sub = f"PÊNALTIS: {f['penalties'].replace('–', ' x ')}"
         else:
             say = f"Terminou {s1} a {s2}" + (", na prorrogação." if f.get("extra_time") else ".")
             sub = "NA PRORROGAÇÃO" if f.get("extra_time") else ""
         facts.append(F(say, big_text(f"{s1} x {s2}"), "PLACAR DA FINAL", sub))
+    else:
+        facts.append(F("A decisão foi em jogos de ida e volta.", big_text("2 JOGOS", 150), "IDA E VOLTA"))
     v = BASE.extras.get("venues", {}).get((f.get("stadium") or {}).get("qid", ""))
     if v and v.get("photo"):
-        where = f", em {v['city']}" if v.get("city") else ""
+        where = f", {em_cidade(v['city'])}" if v.get("city") else ""
         facts.append(F(f"O jogo foi no {v['name']}{where}.", vis("stadium", v["photo"]["url"], 820, 520),
                        v["name"].upper(), (v.get("city") or "").upper()))
+    extra, extra_credits = ed_facts(e, {"sede", "artilheiro"})
+    facts += [fx_to_f(x) for x in extra]
     n = e.get("count")
-    facts.append(F(f"E {sel}{a_(champ['name'])} {champ['name']} ficou com a taça" +
+    facts.append(F(f"E {who(t, champ['name'])} ficou com a taça" +
                    (f": o {ORD[n]} título." if n in ORD and n > 1 else "."), ec, f"CAMPEÃO: {champ['name']}".upper(),
                    f"{n}º TÍTULO" if n and n > 1 else ""))
     reel = facts_reel(("QUE FINAL", "FOI ESSA?"), "Que final foi essa?", facts, "E aí... em que ano foi essa final?",
                       "EM QUE ANO FOI?", seed)
     credits = [f"📷 Taça: {tr['credit']}"] + ([f"📷 Estádio: {v['photo']['credit']}"] if v and v.get("photo") else [])
+    credits += [c for c in extra_credits if c not in credits]
     return kit.Quiz("que_final", reel, f"Que final foi essa? 🏆 {T}: em que ano?", str(y), [str(y)], f"final:{t}:{y}",
                     credits, HASHTAGS, "medio", rejects=years_reject(y))
 
@@ -221,10 +261,9 @@ def que_ano(y: int, seed: int) -> kit.Quiz | None:
         if not url:
             continue
         im = row([vis("trophy", tr["url"], 260, 340), vis("flag" if nat else "crest", url, 300, 300)], 50)
-        T = T_NAMES[t]
-        who = f"a seleção d{a_(c['name'])} {c['name']}" if nat else f"{a_(c['name'])} {c['name']}"
-        events.append(F(f"N{T_ART[t]} {T}, o campeão foi {who}.", im, f"{T}: {c['name']}".upper()))
-        credits.append(f"📷 Taça ({T}): {tr['credit']}")
+        T = tn(t, y)
+        events.append(F(f"N{T_ART[t]} {T}, o campeão foi {who(t, c['name'])}.", im, f"{T}: {c['name']}".upper()))
+        credits.append(f"📷 Taça ({T_NAMES[t]}): {tr['credit']}")
     for award in ("ballon",):
         q = BASE.award_winners(award).get(y)
         p = BASE.players.get(q or "")
@@ -242,12 +281,16 @@ def que_ano(y: int, seed: int) -> kit.Quiz | None:
 
 
 # ================================================================== QUEM JOGOU MAIS?
+SPOKEN = {"JOGOS PELA SELEÇÃO": "Jogos pela seleção", "GOLS PELA SELEÇÃO": "Gols pela seleção",
+          "BOLAS DE OURO": "Bolas de Ouro", "MELHOR DO MUNDO FIFA": "Prêmios de melhor do mundo da FIFA"}
+
+
 def stats_of(p: dict) -> dict[str, int | None]:
+    """So numeros conferidos em duas fontes (jogos e gols pela selecao) e premios de lista oficial."""
     nat = p.get("national") or {}
-    clubs = {c["qid"] for c in p["clubs"]}
     return {"JOGOS PELA SELEÇÃO": nat.get("caps"), "GOLS PELA SELEÇÃO": nat.get("goals"),
             "BOLAS DE OURO": len(BASE.awards_of(p["qid"], "ballon")),
-            "MELHOR DO MUNDO FIFA": len(BASE.awards_of(p["qid"], "fifa")), "CLUBES NA CARREIRA": len(clubs)}
+            "MELHOR DO MUNDO FIFA": len(BASE.awards_of(p["qid"], "fifa"))}
 
 
 def quem_jogou_mais(a: dict, b: dict, seed: int) -> kit.Quiz | None:
@@ -258,41 +301,39 @@ def quem_jogou_mais(a: dict, b: dict, seed: int) -> kit.Quiz | None:
     rows = [r for r in rows if not (r[0] in ("BOLAS DE OURO", "MELHOR DO MUNDO FIFA") and r[1] == r[2] == 0)]
     if len(rows) < 3:
         return None
-    rows = rows[:4]
     na, nb = pname(a), pname(b)
-    ca, cb = vis("photo", a["photo"]["url"], 400, 500), vis("photo", b["photo"]["url"], 400, 500)
-    qm = glossy_qmark(170)
-    y0 = 1120
+    ca, cb = vis("photo", a["photo"]["url"], 430, 540), vis("photo", b["photo"]["url"], 430, 540)
+    vs = shadowed(text_img("X", "Black", 120, ACCENT), 0.35, 8, 12)
+    qm = glossy_qmark(210)
+    xa, xb, y0, gap = 280, 800, 1150, 84
 
     def scene(img: Image.Image, t_a: float, t_b: float, n_rows: int, t_row: float, tc: float = -1) -> None:
         s, al = pop(t_a)
-        put(img, scaled(ca, s), 265, 700, alpha=al)
-        put_text(img, na.upper(), 990, "Black", 52, WHITE, alpha=al, cx=265, max_w=460)
+        put(img, scaled(ca, s), xa, 750, alpha=al)
+        put_text(img, na.upper(), 1060, "Black", 54, WHITE, alpha=al, cx=xa, max_w=480)
         s, al = pop(t_b)
-        put(img, scaled(cb, s), 815, 700, alpha=al)
-        put_text(img, nb.upper(), 990, "Black", 52, WHITE, alpha=al, cx=815, max_w=460)
+        put(img, scaled(cb, s), xb, 750, alpha=al)
+        put_text(img, nb.upper(), 1060, "Black", 54, WHITE, alpha=al, cx=xb, max_w=480)
+        if tc < 0 and t_b > 0:
+            put(img, vs, W / 2, 750, alpha=ease(t_b / 0.4))
         for k in range(n_rows):
             lab, va, vb = rows[k]
             q = 1.0 if k < n_rows - 1 else ease(t_row / 0.35)
-            yy = y0 + k * 92
-            put_text(img, lab, yy - 30, "ExtraBold", 30, (200, 230, 212), alpha=q)
-            ga, gb = va > vb, vb > va
-            put_text(img, str(va), yy + 14, "Black", 62, ACCENT if ga else WHITE, alpha=q, cx=265)
-            put_text(img, str(vb), yy + 14, "Black", 62, ACCENT if gb else WHITE, alpha=q, cx=815)
+            yy = y0 + k * gap
+            put_text(img, lab, yy, "ExtraBold", 32, (200, 230, 212), alpha=q)
+            put_text(img, str(va), yy, "Black", 72, ACCENT if va > vb else WHITE, alpha=q, cx=xa)
+            put_text(img, str(vb), yy, "Black", 72, ACCENT if vb > va else WHITE, alpha=q, cx=xb)
         if tc >= 0:
             s2 = (1.4 - 0.4 * ease_back((tc - 0.1) / 0.5)) * (1 + 0.03 * math.sin(tc * 6))
-            put(img, scaled(qm, s2), W / 2, 700, alpha=clamp01((tc - 0.1) / 0.2))
-
-    def say_row(lab: str, va: int, vb: int) -> str:
-        nome = lab.lower().replace("seleção", "seleção")
-        return f"{nome[0].upper() + nome[1:]}: {na}, {va}. {nb}, {vb}."
+            put(img, scaled(qm, s2), W / 2, 750, alpha=clamp01((tc - 0.1) / 0.2))
 
     steps = [Step(f"De um lado, {na}.", lambda img, lt, d: scene(img, lt, -9, 0, 0)),
              Step(f"Do outro, {nb}.", lambda img, lt, d: scene(img, 9, lt, 0, 0))]
     for k, (lab, va, vb) in enumerate(rows):
-        steps.append(Step(say_row(lab, va, vb), lambda img, lt, d, k=k: scene(img, 9, 9, k + 1, lt)))
+        steps.append(Step(f"{SPOKEN[lab]}: {na}, {va}. {nb}, {vb}.",
+                          lambda img, lt, d, k=k: scene(img, 9, 9, k + 1, lt)))
     reel = Reel(title=("QUEM JOGOU", "MAIS?"), intro_say="Quem jogou mais?", seed=seed, steps=steps,
-                climax_say="E aí... quem jogou mais?", climax_text="",
+                climax_say=f"E aí... quem jogou mais: {na} ou {nb}?", climax_text="",
                 climax_draw=lambda img, tc: scene(img, 9, 9, len(rows), 9, tc))
     credits = [f"📷 {na}: {a['photo']['credit']}", f"📷 {nb}: {b['photo']['credit']}"]
     return kit.Quiz("quem_jogou_mais", reel, f"{na} ou {nb}: quem jogou mais? ⚖️", "", [],
@@ -312,7 +353,7 @@ def que_time(club: dict, seed: int) -> kit.Quiz | None:
                        club["country"].upper()))
     names = " ".join(kit.norm(x) for x in [nm, club["name"], *club.get("aliases", [])])
     if club.get("city") and kit.norm(club["city"]) not in names:
-        facts.append(F(f"A sede fica em {club['city']}.", None, club["city"].upper(), "CIDADE"))
+        facts.append(F(f"A sede fica {em_cidade(club['city'])}.", None, club["city"].upper(), "CIDADE"))
     for t in ("libertadores", "champions", "copa_do_brasil", "brasileirao"):
         ys = BASE.titles_of(q, t)
         tr = BASE.trophy(t)
@@ -325,8 +366,9 @@ def que_time(club: dict, seed: int) -> kit.Quiz | None:
         else:
             say = f"Foi campeão {de(t)} {T} em {ys[-1]}."
             cap = f"{T}: {ys[-1]}".upper()
-        sub = ", ".join(map(str, ys[-4:])) if len(ys) <= 4 else f"ÚLTIMO: {ys[-1]}"
-        facts.append(F(say, vis("trophy", tr["url"], 240, 300), cap, sub))
+        sub = ("ÚLTIMO TÍTULO" if t == "brasileirao" else ", ".join(map(str, ys)) if len(ys) <= 4
+               else f"ÚLTIMO: {ys[-1]}")
+        facts.append(F(say, vis("trophy", tr["url"], 220, 280), cap, sub))
         credits.append(f"📷 Taça ({T}): {tr['credit']}")
     st = club.get("stadium")
     if st and not any(kit.norm(x) in kit.norm(st) for x in [nm] if len(x) >= 4):
@@ -341,7 +383,7 @@ def que_time(club: dict, seed: int) -> kit.Quiz | None:
         return None
     facts = facts[:6]
     reel = facts_reel(("QUE TIME", "É ESSE?"), "Que time é esse?", facts, "E aí... que time é esse?",
-                      "QUE TIME É ESSE?", seed, hero=art.mystery_shield(400))
+                      "QUE TIME É ESSE?", seed, hero=art.mystery_shield(380))
     accepts = sorted({nm, club["name"], *club.get("aliases", [])})
     return kit.Quiz("que_time", reel, "Que time é esse? 🛡️ As pistas vão aparecendo no vídeo.", nm, accepts,
                     f"time:{q}", credits, HASHTAGS, "medio")
@@ -364,10 +406,10 @@ def que_estadio(st: dict, seed: int) -> kit.Quiz | None:
         mil = round(st["capacity"] / 1000)
         facts.append(F(f"Cabem cerca de {mil} mil torcedores.", big_text(f"{mil} MIL", 130), "CAPACIDADE"))
     if st.get("country") and BASE.flag(st["country"]):
-        facts.append(F(f"Fica {_em(st['country'])}.", vis("flag", BASE.flag(st["country"]), 300, 200),
+        facts.append(F(f"É um estádio {_do(st['country'])}.", vis("flag", BASE.flag(st["country"]), 300, 200),
                        st["country"].upper()))
     if st.get("city") and kit.norm(st["city"]) not in " ".join(kit.norm(a) for a in st.get("aliases", [])):
-        facts.append(F(f"Na cidade de {st['city']}.", None, st["city"].upper(), "CIDADE"))
+        facts.append(F(f"Fica {em_cidade(st['city'])}.", None, st["city"].upper(), "CIDADE"))
     homes = [c for c in BASE.clubs.values() if c.get("stadium_qid") == q and c.get("crest")]
     if homes:
         facts.append(F(f"É a casa {'da' if kit.fem(homes[0].get('short') or homes[0]['name']) else 'do'} "
@@ -378,7 +420,7 @@ def que_estadio(st: dict, seed: int) -> kit.Quiz | None:
     if finals:
         e = finals[-1]
         tr = BASE.trophy(e["t"])
-        T = T_NAMES[e["t"]]
+        T = tn(e["t"], e["year"])
         facts.append(F(f"Já recebeu {len(finals)} {'final' if len(finals) == 1 else 'finais'}, como a {de(e['t'])} {T} "
                        f"de {e['year']}.", vis("trophy", tr["url"], 240, 300) if tr else None,
                        f"FINAL {de(e['t']).upper()} {T.upper()} {e['year']}"))
@@ -387,7 +429,7 @@ def que_estadio(st: dict, seed: int) -> kit.Quiz | None:
     if len(facts) < 4:
         return None
     reel = facts_reel(("QUE ESTÁDIO", "É ESSE?"), "Que estádio é esse?", facts[:6], "E aí... que estádio é esse?",
-                      "QUE ESTÁDIO É ESSE?", seed, hero=art.mystery_stadium(720))
+                      "QUE ESTÁDIO É ESSE?", seed, hero=art.mystery_stadium(700))
     return kit.Quiz("que_estadio", reel, "Que estádio é esse? 🏟️ As pistas vão aparecendo no vídeo.", st["name"],
                     st.get("aliases", [st["name"]]), f"estadio:{q}", credits, HASHTAGS, "medio")
 
@@ -447,7 +489,8 @@ def quiz(qn: Question, seed: int) -> kit.Quiz | None:
 
 # ================================================================== VERDADE OU MENTIRA (banco)
 def verdade_mentira(qn: Question, seed: int) -> kit.Quiz | None:
-    if not (qn.claim and qn.short):
+    """Abertura + 2 ou 3 fatos verdadeiros (ilustrados) + a afirmacao, que pode ser verdade ou mentira (~20 s)."""
+    if not (qn.claim and qn.short) or len(qn.facts) < 2:
         return None
     rng = random.Random(seed * 13 + 5)
     truth = rng.random() < 0.5
@@ -455,18 +498,18 @@ def verdade_mentira(qn: Question, seed: int) -> kit.Quiz | None:
     ims = []
     for kind, url in qn.visuals[:2]:
         try:
-            ims.append(vis(kind, url, 340, 420))
+            ims.append(vis(kind, url, 380 if len(qn.visuals) == 1 else 300, 460 if len(qn.visuals) == 1 else 300))
         except Exception:  # noqa: BLE001
             pass
-    head = row(ims, 40) if ims else big_text("?", 200)
+    opening = F(qn.context, row(ims, 40) if ims else big_text("?", 220), qn.context.rstrip(".").upper())
+    story = [opening] + [fx_to_f(x) for x in qn.facts[:3]]
     opt_im = None
     if used.kind and used.url:
         try:
-            opt_im = vis(used.kind, used.url, 380, 380)
+            opt_im = vis(used.kind, used.url, 360, 360)
         except Exception:  # noqa: BLE001
             opt_im = None
-    summary = qn.short(used)
-    lines = wrap(summary, 50, 880, "Black")[:2]
+    lines = wrap(qn.short(used), 50, 880, "Black")[:2]
     card_h = 70 + 62 * len(lines)
     box = Image.new("RGBA", (960, card_h), (0, 0, 0, 0))
     ImageDraw.Draw(box).rounded_rectangle((0, 0, 959, card_h - 1), radius=36, fill=(255, 255, 255, 246))
@@ -478,31 +521,43 @@ def verdade_mentira(qn: Question, seed: int) -> kit.Quiz | None:
 
     cv, cm = option_chip("V", "VERDADE", 400, 104), option_chip("M", "MENTIRA", 400, 104)
 
-    def scene(img: Image.Image, t1: float, t2: float, tc: float = -1) -> None:
-        s, a = pop(t1)
-        cur = head if t2 < 0 or opt_im is None else opt_im
-        if t2 >= 0 and opt_im is not None:
-            s, a = pop(t2)
-        put(img, scaled(cur, s), W / 2, 800, alpha=a)
-        if t2 >= 0:
-            b = ease(t2 / 0.4)
-            put(img, scaled(stmt, 1.1 - 0.1 * ease_back(t2 / 0.5)), W / 2, 1180, alpha=b)
+    def story_draw(f: F):
+        def draw(img: Image.Image, lt: float, dur: float) -> None:
+            s_, a = pop(lt)
+            if f.visual is not None:
+                put(img, scaled(f.visual, s_ * (1 + 0.025 * clamp01(lt / max(dur, 0.5)))), W / 2, 820, alpha=a)
+            q = ease((lt - 0.12) / 0.32)
+            extra = put_caption(img, f.caption, 1265 + (1 - q) * 26, 64, q)
+            if f.sub:
+                put_text(img, f.sub, 1342 + extra + (1 - q) * 26, "ExtraBold", 40, ACCENT, alpha=q, max_w=960)
+        return draw
+
+    yy = 1150
+
+    def claim_scene(img: Image.Image, t2: float, tc: float = -1) -> None:
+        s_, a = pop(t2)
+        if opt_im is not None:
+            put(img, scaled(opt_im, s_), W / 2, 800, alpha=a)
+        else:
+            put(img, scaled(glossy_qmark(300), s_), W / 2, 800, alpha=a)
+        b = ease(t2 / 0.4)
+        put(img, scaled(stmt, 1.1 - 0.1 * ease_back(t2 / 0.5)), W / 2, yy, alpha=b)
         if tc >= 0:
             ca = ease((tc - 0.25) / 0.35)
             pul = 1 + 0.03 * math.sin(tc * 6)
-            yy = 1180 + card_h / 2 + 90
-            put(img, scaled(cv, pul), W / 2 - 215, yy + 30 * (1 - ca), alpha=ca)
-            put(img, scaled(cm, 2 - pul), W / 2 + 215, yy + 30 * (1 - ca), alpha=ca)
+            y2 = yy + card_h / 2 + 100
+            put(img, scaled(cv, pul), W / 2 - 215, y2 + 30 * (1 - ca), alpha=ca)
+            put(img, scaled(cm, 2 - pul), W / 2 + 215, y2 + 30 * (1 - ca), alpha=ca)
 
-    reel = Reel(title=("VERDADE OU", "MENTIRA?"), intro_say="Verdade ou mentira?", seed=seed,
-                steps=[Step(qn.context, lambda img, lt, d: scene(img, lt, -9)),
-                       Step(qn.claim(used), lambda img, lt, d: scene(img, 9, lt))],
+    steps = [Step(f.say, story_draw(f)) for f in story]
+    steps.append(Step(qn.claim(used), lambda img, lt, d: claim_scene(img, lt)))
+    reel = Reel(title=("VERDADE OU", "MENTIRA?"), intro_say="Verdade ou mentira?", seed=seed, steps=steps,
                 climax_say="E aí: verdade ou mentira?", climax_text="",
-                climax_draw=lambda img, tc: scene(img, 9, 9, tc))
+                climax_draw=lambda img, tc: claim_scene(img, 9, tc))
     ans = "VERDADE" if truth else "MENTIRA"
-    return kit.Quiz("verdade_mentira", reel, f"{qn.context} {qn.claim(used)} Verdade ou mentira? 🤔", ans,
-                    [ans, "V" if truth else "M"], f"vm:{qn.key}", qn.credits, HASHTAGS, "medio",
-                    rejects=["MENTIRA", "M"] if truth else ["VERDADE", "V"])
+    caption = f"{qn.context} {' '.join(x.say for x in qn.facts[:3])} {qn.claim(used)} Verdade ou mentira? 🤔"
+    return kit.Quiz("verdade_mentira", reel, caption, ans, [ans, "V" if truth else "M"], f"vm:{qn.key}", qn.credits,
+                    HASHTAGS, "medio", rejects=["MENTIRA", "M"] if truth else ["VERDADE", "V"])
 
 
 # ================================================================== EM QUE TIME ELES JOGARAM JUNTOS?
@@ -555,26 +610,26 @@ def jogaram_juntos(rng: random.Random, seed: int, fresh) -> kit.Quiz | None:
 
 def _juntos_reel(ps: list[dict], opts: list[Opt], ans: Opt, key: str, seed: int) -> kit.Quiz:
     letters = "ABCD"
-    cards = [vis("photo", p["photo"]["url"], 300, 380) for p in ps]
+    cards = [vis("photo", p["photo"]["url"], 320, 410) for p in ps]
     xs = [190, 540, 890]
-    crests = [art.logo(kit.image(o.url, 512), 170) for o in opts]
-    cx = [W / 2 + (k - 1.5) * 245 for k in range(4)]
+    crests = [art.logo(kit.image(o.url, 512), 200) for o in opts]
+    cx = [W / 2 + (k - 1.5) * 250 for k in range(4)]
     names = [pname(p) for p in ps]
 
     def scene(img: Image.Image, tp: list[float], t_opts: float, tc: float = -1) -> None:
         for k in range(3):
             s, a = pop(tp[k])
-            put(img, scaled(cards[k], s), xs[k], 700, alpha=a)
-            put_text(img, names[k].upper(), 925, "Black", 40, WHITE, alpha=a, cx=xs[k], max_w=330)
+            put(img, scaled(cards[k], s), xs[k], 720, alpha=a)
+            put_text(img, names[k].upper(), 965, "Black", 42, WHITE, alpha=a, cx=xs[k], max_w=330)
         for k in range(4):
             ak = ease((t_opts - k * 0.25) / 0.35)
             sc = (1.25 - 0.25 * ease_back((t_opts - k * 0.25) / 0.5)) * (1 + (0.05 * math.sin(tc * 6 + k) if tc >= 0
                                                                               else 0))
-            put(img, scaled(crests[k], sc), cx[k], 1130, alpha=ak)
-            put_text(img, letters[k], 1260, "Black", 54, ACCENT, alpha=ak, cx=cx[k])
+            put(img, scaled(crests[k], sc), cx[k], 1175, alpha=ak)
+            put_text(img, letters[k], 1318, "Black", 58, ACCENT, alpha=ak, cx=cx[k])
         if tc >= 0:
             a = ease((tc - 0.3) / 0.35)
-            put_text(img, "A, B, C OU D?", 1360 + (1 - a) * 14, "Black", 72, ACCENT, alpha=a)
+            put_text(img, "A, B, C OU D?", 1420 + (1 - a) * 14, "Black", 72, WHITE, alpha=a)
 
     reel = Reel(title=("EM QUE TIME ELES", "JOGARAM JUNTOS?"), intro_say="Em que time eles jogaram juntos?", seed=seed,
                 steps=[Step(f"{names[0]}...", lambda img, lt, d: scene(img, [lt, -9, -9], -9)),

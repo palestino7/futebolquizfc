@@ -27,6 +27,16 @@ NICE = {
     "Fußball-Club Bayern München": "Bayern de Munique", "FC Bayern München": "Bayern de Munique",
     "Hamburger Sport-Verein": "Hamburgo", "Red Bull Bragantino": "Bragantino", "Club Sportivo Luqueño": "Sportivo Luqueño",
     "AFC Ajax": "Ajax", "Club Nacional de Football": "Nacional", "Club Olimpia": "Olimpia",
+    "Tigres de la Universidad Autónoma de Nuevo León": "Tigres", "Corporación Deportiva Club Atlético Nacional": "Atlético Nacional",
+    "Club Social y Deportivo Independiente José Terán": "Independiente del Valle", "Associação Desportiva São Caetano": "São Caetano",
+    "ACF Fiorentina": "Fiorentina", "Amsterdamsche Football Club Ajax": "Ajax", "Brugge K.V.": "Club Brugge",
+    "Asociación Atlética Argentinos Juniors": "Argentinos Juniors", "Association Sportive de Monaco": "Monaco",
+    "Association Sportive de Saint-Étienne Loire": "Saint-Étienne", "Associazione Sportiva Roma": "Roma",
+    "Borussia Verein für Leibesübungen 1900 Mönchengladbach e. V.": "Borussia Mönchengladbach",
+    "Leeds United Association": "Leeds United", "Unione Calcio Sampdoria": "Sampdoria", "de Deportes Cobreloa": "Cobreloa",
+    "Club de Deportes Cobreloa": "Cobreloa", "Hamburger SV": "Hamburgo", "FK Partizan": "Partizan", "Reino Unido": "Inglaterra",
+    "Países Baixos": "Holanda", "Barcelona Sporting": "Barcelona de Guayaquil", "Malmö FF": "Malmö",
+    "Estrela Vermelha de Belgrado": "Estrela Vermelha", "CSA Steaua București": "Steaua Bucareste", "FCSB": "Steaua Bucareste", "Stade de Reims": "Reims", "Bayer 04 Leverkusen": "Bayer Leverkusen",
 }
 _PRE = ("Club Atlético ", "Club Social y Deportivo ", "Club Deportivo ", "Clube de Regatas do ", "Club de Regatas ",
         "Futebol Clube do ", "Futbol Club ", "Fútbol Club ", "Associazione Calcio ", "Associação ", "Sport Club ",
@@ -71,6 +81,10 @@ class Base:
             for c in teams:
                 if c:
                     c["name"] = nice(c["name"])
+            for sc in e.get("scorers") or []:  # 'Pedro (footballer, born 1997)' -> 'Pedro'
+                base = (sc.get("enwiki") or "").split(" (")[0]
+                if base and len(base) < len(sc["name"]):
+                    sc["name"] = base
         return eds
 
     @cached_property

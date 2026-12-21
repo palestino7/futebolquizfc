@@ -92,7 +92,8 @@ class Picker:
         if theme in ("quiz", "verdade_mentira"):
             prefix = "quiz:" if theme == "quiz" else "vm:"
             for _ in range(10):
-                qn = bank.pick(self.rng, lambda k: self.fresh(prefix + k), need_claim=theme == "verdade_mentira")
+                vm = theme == "verdade_mentira"
+                qn = bank.pick(self.rng, lambda k: self.fresh(prefix + k), need_claim=vm, min_facts=2 if vm else 0)
                 if not qn:
                     return None
                 q = novos.quiz(qn, seed) if theme == "quiz" else novos.verdade_mentira(qn, seed)

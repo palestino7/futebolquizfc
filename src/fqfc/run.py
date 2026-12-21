@@ -30,7 +30,7 @@ TAG = "🏆 O primeiro a acertar leva o troféu."
 
 
 def caption(quiz) -> str:
-    lines = [quiz.question, "", TAG]
+    lines = [quiz.question] + (["", TAG] if quiz.accepts else [])  # debate (sem resposta certa): sem trofeu
     if quiz.credits:
         lines += ["", "Fotos: " + " · ".join(c.removeprefix("📷 ") for c in quiz.credits) + " (editadas)"]
     lines += ["", " ".join(quiz.hashtags[:5])]

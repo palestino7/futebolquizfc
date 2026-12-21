@@ -14,7 +14,9 @@ from pathlib import Path
 
 from fqfc import wiki
 from fqfc.crests import Crests
+from fqfc.data import nice
 from fqfc.players import NAME_FIX, _country_en, _short_name
+from fqfc.themes import kit
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "titles.json"
@@ -41,6 +43,11 @@ TOURNAMENTS = {
                                                           2018, 2022, 2026],
                       "season": lambda y: f"{y} FIFA World Cup", "final": lambda y: f"{y} FIFA World Cup final"},
 }
+KNOWN = {  # edicoes em que o Wikidata registra o vencedor errado (ex.: 'Macacos' em 1993); campeao conferido a mao
+    ("libertadores", 1991): "Colo-Colo", ("libertadores", 1993): "São Paulo FC",
+    ("libertadores", 1997): "Cruzeiro Esporte Clube", ("libertadores", 1998): "Club de Regatas Vasco da Gama",
+    ("champions", 1986): "CSA Steaua București (football)",
+}
 LINK = re.compile(r"\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]")
 
 
@@ -61,12 +68,21 @@ def first_link(raw: str) -> tuple[str, str] | None:
     return (m.group(1).strip(), (m.group(2) or m.group(1)).strip()) if m else None
 
 
+FIFA_CODES = {"ARG": "Argentina", "BRA": "Brazil", "FRA": "France", "GER": "Germany", "FRG": "Germany",
+              "ITA": "Italy", "ESP": "Spain", "ENG": "England", "URU": "Uruguay", "NED": "Netherlands",
+              "CRO": "Croatia", "HUN": "Hungary", "TCH": "Czechoslovakia", "SWE": "Sweden", "MAR": "Morocco"}
+
+
 def plain_country(raw: str) -> str | None:
-    """Selecoes na ficha da Copa aparecem como texto ('Brazil') ou link."""
+    """Selecoes na ficha da Copa aparecem como texto ('Brazil'), codigo ('ARG') ou link."""
     link = first_link(raw)
     if link:
         return link[0]
+    code = re.search(r"\{\{\s*(?:fb|fbw|flagicon|fbicon)\s*\|\s*([A-Z]{3})", raw)
     t = re.sub(r"\{\{[^}]*\}\}|<[^>]+>|'''?", "", raw).strip()
+    if not t and code:
+        t = FIFA_CODES.get(code.group(1), "")
+    t = FIFA_CODES.get(t, t)
     return f"{t} national football team" if t else None
 
 
@@ -96,7 +112,7 @@ def main() -> None:
             champ = (champ, champ) if champ else None
             runner = (runner, runner) if runner else None
         else:
-            champ = first_link(field(box, "champions", "champions_other", "champion", "champion_other"))
+            champ = first_link(field(box, "champions", "champions_other", "champion", "champion_other", "winners", "winner"))
             runner = first_link(field(box, "runner_up", "runner_up_other", "runner-up", "runners-up"))
         scorer_raw = field(box, "top_scorer", "top_goal_scorer", "top_goalscorer", "top_scorers")
         scorers = [m.group(1).strip() for m in LINK.finditer(scorer_raw)]
@@ -138,7 +154,17 @@ def main() -> None:
         se = wiki.entities([sq], "claims|labels").get(sq, {}) if sq else {}
         winners = {c["id"] for c in wiki.qualified_claims(se, "P1346")}
         champ = team(r["champ"][0])
-        if not champ or champ["qid"] not in winners:  # Wikipedia x Wikidata: campeao precisa bater
+        ok = bool(champ) and champ["qid"] in winners
+        if champ and not ok:
+            if not winners:
+                ok = True  # Wikidata sem vencedor registrado: nada contradiz a ficha
+            else:  # mesmo time cadastrado em outro item (ex.: 'Sao Paulo FC (futebol)'): confere pelo nome
+                wl = [nice(wiki.label(x)) for x in wiki.entities(list(winners), "labels").values()]
+                cn = kit.norm(nice(champ["name"]))
+                ok = any(cn and (cn in kit.norm(n) or kit.norm(n) in cn) for n in wl if kit.norm(n))
+        if not ok and KNOWN.get((t, y)) == r["champ"][0]:
+            ok = True  # Wikidata errado nesta edicao (conferido a mao): vale a Wikipedia
+        if not ok:  # Wikipedia x Wikidata: campeao precisa bater
             print(f"  {t} {y}: campeao nao confere, fora", flush=True)
             continue
         ed = {"t": t, "name": TOURNAMENTS[t]["name"], "year": y, "champion": champ, "runner_up": team(
@@ -161,7 +187,9 @@ def main() -> None:
             pens = re.search(r"won (\d+)\s*[–-]\s*(\d+) on penalt", details)
             et = bool(re.search(r"extra time|a\.e\.t", details, re.I))
             if a and b and {a["qid"], b["qid"]} >= {champ["qid"]}:
-                final = {"team1": a, "team2": b, "single": s1 is not None and s2 is not None}
+                # Libertadores: final em jogo unico so a partir de 2019 (antes era ida e volta: o placar e o agregado)
+                one_game = not (t == "libertadores" and y < 2019)
+                final = {"team1": a, "team2": b, "single": one_game and s1 is not None and s2 is not None}
                 if final["single"]:
                     winner = a if s1 > s2 else b if s2 > s1 else None
                     if winner is None and pens:
