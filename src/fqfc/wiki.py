@@ -53,13 +53,61 @@ def get_json(url: str, **params: Any) -> dict:
 
 
 # ------------------------------------------------------------------ Wikidata
+_ENT: dict[str, tuple[frozenset, dict]] = {}   # memoria: o mesmo dado nunca e pedido duas vezes
+_WT: dict[str, str] = {}
+_LQ: dict[str, str | None] = {}
+_PI: dict[tuple[str, int], Any] = {}
+
+
 def entities(ids: list[str], props: str = "claims|labels|sitelinks") -> dict[str, dict]:
+    want = frozenset(props.split("|"))
     out: dict[str, dict] = {}
     ids = [i for i in dict.fromkeys(ids) if i]
-    for k in range(0, len(ids), 50):
-        r = get_json(WD, action="wbgetentities", ids="|".join(ids[k:k + 50]), props=props, languages="pt|en")
-        out.update(r.get("entities", {}))
+    todo = []
+    for i in ids:
+        got = _ENT.get(i)
+        if got and want <= got[0]:
+            out[i] = got[1]
+        else:
+            todo.append(i)
+    for k in range(0, len(todo), 50):
+        r = get_json(WD, action="wbgetentities", ids="|".join(todo[k:k + 50]), props=props, languages="pt|en")
+        for q, e in r.get("entities", {}).items():
+            _ENT[q] = (want, e)
+            out[q] = e
     return out
+
+
+def prefetch_wikitext(titles: list[str]) -> None:
+    """Baixa o texto de ate 50 artigos por pedido (em vez de um por um)."""
+    titles = [t for t in dict.fromkeys(titles) if t and t not in _WT]
+    for k in range(0, len(titles), 50):
+        chunk = titles[k:k + 50]
+        r = get_json(ENWIKI, action="query", prop="revisions", rvprop="content", rvslots="main",
+                     titles="|".join(chunk), redirects=1)
+        q = r.get("query", {})
+        norm = {n["from"]: n["to"] for n in q.get("normalized", [])}
+        redir = {n["from"]: n["to"] for n in q.get("redirects", [])}
+        text = {pg.get("title"): pg.get("revisions", [{}])[0].get("slots", {}).get("main", {}).get("*", "")
+                for pg in q.get("pages", {}).values()}
+        for t in chunk:
+            final = redir.get(norm.get(t, t), norm.get(t, t))
+            if final in text:
+                _WT[t] = text[final]
+
+
+def prefetch_photos(files: list[str], width: int = 1080) -> None:
+    files = [f for f in dict.fromkeys(files) if f and (f, width) not in _PI]
+    for k in range(0, len(files), 50):
+        chunk = files[k:k + 50]
+        r = get_json(COMMONS, action="query", titles="|".join("File:" + f for f in chunk), prop="imageinfo",
+                     iiprop="extmetadata|size|url", iiurlwidth=width)
+        q = r.get("query", {})
+        norm = {n["from"]: n["to"] for n in q.get("normalized", [])}
+        pages = {pg.get("title"): pg for pg in q.get("pages", {}).values()}
+        for f in chunk:
+            pg = pages.get(norm.get("File:" + f, "File:" + f), {})
+            _PI[(f, width)] = _photo_from_page(f, pg)
 
 
 def label(e: dict) -> str:
@@ -123,6 +171,8 @@ def enwiki_title(e: dict) -> str | None:
 
 
 def wikitext(title: str) -> str:
+    if title in _WT:
+        return _WT[title]
     r = get_json(ENWIKI, action="query", prop="revisions", rvprop="content", rvslots="main", titles=title,
                  redirects=1)
     page = next(iter(r["query"]["pages"].values()))
@@ -227,8 +277,8 @@ def career_from_infobox(box: dict[str, str]) -> Career:
 
 def link_qids(titles: list[str]) -> dict[str, str]:
     """Titulo de artigo da Wikipedia (en) -> QID do Wikidata (segue redirecionamentos)."""
-    out: dict[str, str] = {}
-    titles = list(dict.fromkeys(t for t in titles if t))
+    out: dict[str, str] = {t: _LQ[t] for t in titles if t and _LQ.get(t)}
+    titles = list(dict.fromkeys(t for t in titles if t and t not in _LQ))
     for k in range(0, len(titles), 50):
         chunk = titles[k:k + 50]
         r = get_json(ENWIKI, action="query", prop="pageprops", ppprop="wikibase_item", titles="|".join(chunk),
@@ -239,6 +289,7 @@ def link_qids(titles: list[str]) -> dict[str, str]:
         by_title = {p.get("title"): p.get("pageprops", {}).get("wikibase_item") for p in q.get("pages", {}).values()}
         for t in chunk:
             final = redir.get(norm.get(t, t), norm.get(t, t))
+            _LQ[t] = by_title.get(final)
             if by_title.get(final):
                 out[t] = by_title[final]
     return out
@@ -267,9 +318,16 @@ def _clean(s: str) -> str:
 
 
 def photo_info(file: str, width: int = 1080) -> Photo | None:
+    if (file, width) in _PI:
+        return _PI[(file, width)]
     r = get_json(COMMONS, action="query", titles="File:" + file, prop="imageinfo", iiprop="extmetadata|size|url",
                  iiurlwidth=width)
     page = next(iter(r["query"]["pages"].values()))
+    _PI[(file, width)] = _photo_from_page(file, page)
+    return _PI[(file, width)]
+
+
+def _photo_from_page(file: str, page: dict) -> Photo | None:
     if "imageinfo" not in page:
         return None
     ii = page["imageinfo"][0]

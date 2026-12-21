@@ -229,17 +229,29 @@ BIG_CLUBS = {  # QID -> nome (todos com escudo no cache)
 }
 
 
+BIG_CLUB_DATA: dict[str, dict] = {}  # clubes da base (data/clubs.json), preenchido pelo Picker
+
+
 def never_played(p: dict, rng: random.Random, crests: dict[str, dict | None]) -> dict | None:
     """Clube grande (com escudo) que o jogador nunca defendeu, checado no Wikidata E na ficha da Wikipedia."""
-    e = wiki.entities([p["qid"]], props="claims")[p["qid"]]
-    played = set(wiki.claim_ids(e, "P54")) | {c["qid"] for c in p["clubs"]}
-    car = wiki.career_from_infobox(wiki.infobox(wiki.wikitext(p["enwiki"])))
-    played |= set(wiki.link_qids([s.club_title for s in car.clubs]).values())
-    options = [(q, n) for q, n in BIG_CLUBS.items() if q not in played and (crests.get(q) or {}).get("badge")]
+    if p.get("p54") is not None:  # guardado na base: todos os clubes do Wikidata (P54) + os da ficha
+        played = set(p["p54"]) | {c["qid"] for c in p["clubs"]}
+    else:
+        e = wiki.entities([p["qid"]], props="claims")[p["qid"]]
+        played = set(wiki.claim_ids(e, "P54")) | {c["qid"] for c in p["clubs"]}
+        car = wiki.career_from_infobox(wiki.infobox(wiki.wikitext(p["enwiki"])))
+        played |= set(wiki.link_qids([s.club_title for s in car.clubs]).values())
+    pool = dict(BIG_CLUBS)
+    pool.update({q: c.get("short") or c["name"] for q, c in BIG_CLUB_DATA.items()})
+    options = []
+    for q, n in pool.items():
+        url = (BIG_CLUB_DATA.get(q) or {}).get("crest") or (crests.get(q) or {}).get("badge")
+        if q not in played and url:
+            options.append((q, n, url))
     if not options:
         return None
-    q, n = rng.choice(options)
-    return {"qid": q, "name": n, "crest": crests[q]["badge"]}
+    q, n, url = rng.choice(sorted(options))
+    return {"qid": q, "name": n, "crest": url}
 
 
 # ================================================================== 3. O INTRUSO

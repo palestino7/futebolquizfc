@@ -73,4 +73,5 @@ def main(what: str) -> None:
                   "ok" if s else ("SEM FOTO" if c.get("scorer_title") else "(empate)"), flush=True)
 
 
-main(sys.argv[1] if len(sys.argv) > 1 else "all")
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "all")

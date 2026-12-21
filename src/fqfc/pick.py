@@ -29,6 +29,10 @@ class Picker:
         self.players = list(_load("players.json").get("players", {}).values())
         self.stadiums = list(_load("stadiums.json").get("stadiums", {}).values())
         self.clubs = list(_load("clubs.json").get("clubs", {}).values())
+        cups = _load("cups.json")
+        self.cups = cups.get("cups", {})
+        lugares.FLAGS.update(cups.get("flags", {}))
+        jogador.BIG_CLUB_DATA.update({c["qid"]: c for c in self.clubs if c.get("fame", 0) >= 70})
 
     def fresh(self, key: str) -> bool:
         d = self.used.get(state.h(key))
@@ -89,20 +93,31 @@ class Picker:
             self.rng.shuffle(cups)
             cups.sort(key=lambda c: -c["year"] if c["year"] >= 1970 else 0)  # Copas mais lembradas primeiro
             for c in cups[:6]:
-                q = lugares.copa(c, seed, title_photo(c["final"]),
-                                 title_photo(c["scorer_title"]) if c.get("scorer_title") else None)
+                info = self.cups.get(str(c["year"]))
+                if info is not None:
+                    fp, sp = info.get("final_photo"), info.get("scorer_photo")
+                    q = lugares.copa(c, seed, (kit.image(fp["url"], 1400), fp["credit"]) if fp else None,
+                                     (kit.image(sp["url"]), sp["credit"]) if sp else None)
+                else:
+                    q = lugares.copa(c, seed, title_photo(c["final"]),
+                                     title_photo(c["scorer_title"]) if c.get("scorer_title") else None)
                 if q:
                     return q
             return None
         raise ValueError(theme)
 
 
-def title_photo(title: str):
-    """Foto livre (Commons) do artigo da Wikipedia em ingles; None se nao houver foto com licenca livre."""
+def title_photo_info(title: str) -> dict | None:
+    """Foto livre (Commons) do artigo da Wikipedia em ingles: {url, credit}; None se nao houver licenca livre."""
     q = wiki.link_qids([title]).get(title)
     if not q:
         return None
     e = wiki.entities([q], props="claims")[q]
     f = wiki.claim_value(e, "P18")
     ph = wiki.photo_info(f, 1400) if isinstance(f, str) else None
-    return (kit.image(ph.url), ph.credit) if ph and min(ph.width, ph.height) >= 300 else None
+    return {"url": ph.url, "credit": ph.credit} if ph and min(ph.width, ph.height) >= 300 else None
+
+
+def title_photo(title: str):
+    info = title_photo_info(title)
+    return (kit.image(info["url"], 1400), info["credit"]) if info else None

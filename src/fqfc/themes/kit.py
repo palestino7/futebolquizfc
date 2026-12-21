@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -13,7 +14,10 @@ from PIL import Image
 from fqfc import wiki
 from fqfc.render import Reel
 
-CACHE = Path(__file__).resolve().parents[3] / ".cache" / "img"
+ROOT = Path(__file__).resolve().parents[3]
+CACHE = ROOT / ".cache" / "img"
+VENDOR = ROOT / "data" / "img"   # copia reduzida das imagens usadas, guardada no repositorio (licencas livres +
+                                 # credito na legenda): no GitHub a Wikimedia bloqueia downloads, entao tudo sai daqui
 
 
 @dataclass
@@ -32,14 +36,45 @@ class Quiz:
     rejects: list[str] = field(default_factory=list)  # respostas erradas: chutar certa + errada nao vale
 
 
+def _vkey(url: str) -> str:
+    return hashlib.md5(url.encode()).hexdigest()[:16]
+
+
+def vendored(url: str) -> Path | None:
+    for ext in (".jpg", ".png"):
+        p = VENDOR / (_vkey(url) + ext)
+        if p.exists():
+            return p
+    return None
+
+
+def vendor(url: str, max_side: int = 960) -> Path:
+    """Garante a copia local (reduzida) da imagem; baixa so se ainda nao existir."""
+    got = vendored(url)
+    if got:
+        return got
+    im = Image.open(wiki.download(url, CACHE))
+    im.load()
+    alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+    im = im.convert("RGBA" if alpha else "RGB")
+    im.thumbnail((max_side, max_side), Image.LANCZOS)
+    VENDOR.mkdir(parents=True, exist_ok=True)
+    out = VENDOR / (_vkey(url) + (".png" if alpha else ".jpg"))
+    if alpha:
+        im.save(out, optimize=True)
+    else:
+        im.save(out, quality=86, optimize=True, progressive=True)
+    return out
+
+
 @lru_cache(maxsize=256)
-def image(url: str) -> Image.Image:
-    return Image.open(wiki.download(url, CACHE)).convert("RGBA")
+def image(url: str, max_side: int = 960) -> Image.Image:
+    return Image.open(vendor(url, max_side)).convert("RGBA")
 
 
 @lru_cache(maxsize=256)
 def crest(url: str, box: int) -> Image.Image:
-    im = image(url)
+    im = image(url, 512)
     bb = im.getbbox()
     if bb:
         im = im.crop(bb)
@@ -54,7 +89,7 @@ def commons(file: str, width: int = 1080) -> tuple[Image.Image, str] | None:
     ph = wiki.photo_info(file, width)
     if not ph:
         return None
-    return image(ph.url), ph.credit
+    return image(ph.url, width), ph.credit
 
 
 FEM = {"juventus", "roma", "lazio", "fiorentina", "inter de milão", "inter", "sampdoria", "atalanta", "udinese",

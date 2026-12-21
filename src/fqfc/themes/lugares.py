@@ -12,6 +12,7 @@ from fqfc.render import (ACCENT, WHITE, W, Reel, Step, clamp01, ease, ease_back,
                          put_text, rounded, scaled, shadowed, shine)
 from fqfc.themes import kit
 
+FLAGS: dict[str, str] = {}  # pais -> url da bandeira (preenchido a partir de data/cups.json)
 HASHTAGS = ["#futebol", "#quizdefutebol", "#futebolbrasileiro", "#desafio", "#futebolraiz"]
 ART = {"Brasil": "o", "Uruguai": "o", "Chile": "o", "México": "o", "Catar": "o", "Japão": "o",
        "Estados Unidos": "os"}  # o resto e feminino (a Italia, a Franca...)
@@ -46,7 +47,7 @@ def zoomed(photo: Image.Image, w: int, h: int, zoom: float, fx: float = 0.5, fy:
 
 # ================================================================== 7. QUE ESTADIO E ESSE?
 def estadio(st: dict, seed: int) -> kit.Quiz | None:
-    got = kit.image(st["photo"]["url"])
+    got = kit.image(st["photo"]["url"], 1600)
     clues = []
     if st.get("opened"):
         clues.append((f"Foi inaugurado em {st['opened']}.", f"INAUGURADO EM {st['opened']}"))
@@ -215,7 +216,8 @@ def copa(cup: dict, seed: int, stadium_photo: tuple[Image.Image, str] | None,
         ims = []
         for c in parts:
             f = places.FLAG_FILE.get(c)
-            got = kit.commons(f, 900) if f else None
+            url = FLAGS.get(c)
+            got = (kit.image(url, 900), "") if url else (kit.commons(f, 900) if f else None)
             if not got:
                 return None
             w_ = 560 if len(parts) == 1 else 400
