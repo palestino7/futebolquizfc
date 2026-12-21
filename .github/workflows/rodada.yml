@@ -11,9 +11,13 @@ on:
         required: false
         default: ""
       dry:
-        description: "Ensaio: renderiza mas nao publica"
+        description: "Ensaio: renderiza mas nao publica (nao mexe na agenda)"
         type: boolean
         default: false
+      theme:
+        description: "So no ensaio: tema a testar (ex.: copa)"
+        required: false
+        default: ""
   schedule:
     - cron: "25,55 * * * *"
 
@@ -45,10 +49,12 @@ jobs:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FORCE: ${{ inputs.force }}
           DRY: ${{ inputs.dry }}
+          THEME: ${{ inputs.theme }}
         run: |
           args=()
           if [ -n "$FORCE" ]; then args+=(--force "$FORCE"); fi
           if [ "$DRY" = "true" ]; then args+=(--dry); fi
+          if [ -n "$THEME" ]; then args+=(--theme "$THEME"); fi
           uv run python -m fqfc.run "${args[@]}"
       - name: Guarda o estado
         if: always()

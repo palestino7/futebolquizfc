@@ -152,6 +152,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true", help="renderiza mas nao publica")
     ap.add_argument("--force", help="publica agora o horario com esse id (teste manual)")
+    ap.add_argument("--theme", help="so no ensaio: testa este tema")
     args = ap.parse_args()
     now = state.now()
     posts, learn = state.posts(), state.learning()
@@ -177,12 +178,20 @@ def main() -> int:
             else:
                 s["status"] = "pending"
     slot = next((s for s in posts["slots"] if s["id"] == args.force), None) if args.force else due_slot(posts, now)
+    if args.dry:  # ensaio nunca mexe na agenda real
+        import copy
+        slot = copy.deepcopy(slot) if slot else {"id": "ensaio", "theme": args.theme or "trajetoria",
+                                                  "status": "pending"}
+        if args.theme:
+            slot["theme"] = args.theme
     code = 0
     if slot:
         try:
             out = ROOT / "out"
             out.mkdir(exist_ok=True)
             publish(slot, posts, meta, args.dry, out)
+            if args.dry:
+                return 0
         except Exception:  # noqa: BLE001
             traceback.print_exc()
             slot["errors"] = slot.get("errors", 0) + 1

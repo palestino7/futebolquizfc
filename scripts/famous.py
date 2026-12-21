@@ -1,0 +1,53 @@
+"""Jogadores que o publico brasileiro conhece (titulos da Wikipedia em ingles). Os dados de cada um sao
+conferidos depois (ficha da Wikipedia x Wikidata); quem nao passar na conferencia fica de fora."""
+
+FAMOUS = [
+    # Brasil - lendas e geracoes de Copa
+    "Pelé", "Garrincha", "Zico", "Sócrates (footballer)", "Falcão (footballer, born 1953)", "Rivellino", "Tostão",
+    "Jairzinho", "Carlos Alberto Torres", "Romário", "Bebeto", "Dunga", "Cláudio Taffarel", "Careca",
+    "Ronaldo (Brazilian footballer)", "Ronaldinho", "Rivaldo", "Kaká", "Roberto Carlos", "Cafu", "Adriano (footballer, born 1982)",
+    "Robinho", "Lúcio", "Juan (footballer, born 1979)", "Gilberto Silva", "Juninho Pernambucano", "Zé Roberto",
+    "Denílson (footballer, born 1977)", "Edmundo (footballer)", "Rogério Ceni", "Marcos (footballer, born 1973)",
+    "Dida (footballer, born 1973)", "Júlio César (footballer, born 1979)", "Luís Fabiano", "Fred (footballer, born 1983)",
+    "Alexandre Pato", "Elano", "Ramires", "Anderson (footballer, born 1988)", "Felipe Melo", "Lucas Leiva",
+    "Hernanes", "Elias (footballer, born 1985)", "Renato Gaúcho", "Alex (footballer, born 1977)", "Diego Ribas",
+    "Diego Souza", "Ricardo Oliveira", "Thiago Neves", "Neymar", "Vinícius Júnior", "Rodrygo", "Casemiro",
+    "Marcelo (footballer, born 1988)", "Thiago Silva", "Dani Alves", "Alisson Becker", "Ederson (footballer, born 1993)",
+    "Gabriel Jesus", "Richarlison", "Raphinha", "Philippe Coutinho", "Roberto Firmino", "Fred (footballer, born 1993)",
+    "Fernandinho", "Willian (footballer, born 1988)", "Oscar (footballer, born 1991)", "Hulk (footballer)",
+    "David Luiz", "Marquinhos", "Éder Militão", "Lucas Paquetá", "Bruno Guimarães", "Gabriel Martinelli",
+    "Antony (footballer, born 2000)", "Endrick", "Gabriel Barbosa", "Pedro (footballer, born 1997)",
+    "Everton Ribeiro", "Bruno Henrique (footballer, born 1990)", "Filipe Luís", "Douglas Costa", "Luiz Gustavo",
+    "Paulinho (footballer, born 1988)", "Renato Augusto", "Lucas Moura", "Arthur Melo", "Everton Soares",
+    "Dudu (footballer, born 1992)", "Raphael Veiga", "Yuri Alberto", "Gabriel Magalhães", "Estêvão Willian",
+    "Rafinha (footballer, born 1993)", "Alex Sandro", "Danilo (footballer, born 1991)", "Fabinho (footballer, born 1993)",
+    # nasceram no Brasil e jogaram por outra selecao (bons para "onde ele nasceu?")
+    "Deco", "Pepe (footballer, born 1983)", "Diego Costa", "Jorginho (footballer, born 1991)", "Thiago Alcântara",
+    "Marcos Senna", "Kevin Kurányi", "Cacau (footballer)", "Liédson", "Eduardo da Silva", "Thiago Motta",
+    "Emerson Palmieri", "Mauro Camoranesi", "Rafinha (footballer, born 1993)",
+    # sul-americanos
+    "Diego Maradona", "Lionel Messi", "Gabriel Batistuta", "Juan Román Riquelme", "Carlos Tevez", "Sergio Agüero",
+    "Ángel Di María", "Gonzalo Higuaín", "Hernán Crespo", "Javier Zanetti", "Juan Sebastián Verón", "Pablo Aimar",
+    "Javier Mascherano", "Paulo Dybala", "Lautaro Martínez", "Julián Álvarez", "Enzo Fernández",
+    "Alexis Mac Allister", "Emiliano Martínez", "Rodrigo De Paul", "Mario Kempes", "Diego Simeone", "Claudio Caniggia",
+    "Andrés D'Alessandro", "Darío Conca", "Germán Cano", "Jonathan Calleri", "Luis Suárez", "Edinson Cavani",
+    "Diego Forlán", "Federico Valverde", "Darwin Núñez", "Giorgian de Arrascaeta", "Enzo Francescoli",
+    "James Rodríguez", "Radamel Falcao", "Juan Cuadrado", "Carlos Valderrama", "Alexis Sánchez", "Arturo Vidal",
+    # europeus e outros
+    "Cristiano Ronaldo", "Luís Figo", "Rui Costa", "Eusébio", "Bruno Fernandes", "Bernardo Silva", "João Félix",
+    "Rafael Leão", "Zinedine Zidane", "Thierry Henry", "Michel Platini", "Kylian Mbappé", "Antoine Griezmann",
+    "Paul Pogba", "N'Golo Kanté", "Ousmane Dembélé", "Franck Ribéry", "Patrick Vieira", "Claude Makélélé",
+    "Lilian Thuram", "Karim Benzema", "Johan Cruyff", "Marco van Basten", "Ruud Gullit", "Frank Rijkaard",
+    "Dennis Bergkamp", "Clarence Seedorf", "Edgar Davids", "Patrick Kluivert", "Ruud van Nistelrooy", "Arjen Robben",
+    "Wesley Sneijder", "Virgil van Dijk", "Memphis Depay", "Franz Beckenbauer", "Gerd Müller", "Lothar Matthäus",
+    "Jürgen Klinsmann", "Oliver Kahn", "Michael Ballack", "Miroslav Klose", "Thomas Müller", "Manuel Neuer",
+    "Bastian Schweinsteiger", "Philipp Lahm", "Toni Kroos", "Paolo Maldini", "Roberto Baggio", "Alessandro Del Piero",
+    "Francesco Totti", "Andrea Pirlo", "Gianluigi Buffon", "Fabio Cannavaro", "Alessandro Nesta", "Filippo Inzaghi",
+    "Christian Vieri", "Iker Casillas", "Xavi", "Andrés Iniesta", "Sergio Ramos", "Carles Puyol", "Gerard Piqué",
+    "Fernando Torres", "David Villa", "Raúl (footballer)", "Xabi Alonso", "Cesc Fàbregas", "David Silva",
+    "Sergio Busquets", "Pedri", "Gavi (footballer)", "Lamine Yamal", "Rodri (footballer, born 1996)", "David Beckham",
+    "Wayne Rooney", "Steven Gerrard", "Frank Lampard", "Harry Kane", "Jude Bellingham", "Erling Haaland",
+    "Zlatan Ibrahimović", "Robert Lewandowski", "Luka Modrić", "Kevin De Bruyne", "Eden Hazard", "Thibaut Courtois",
+    "Mohamed Salah", "Sadio Mané", "Didier Drogba", "Samuel Eto'o", "George Weah", "Andriy Shevchenko",
+    "Hristo Stoichkov", "Gareth Bale", "Son Heung-min", "Petr Čech", "Peter Schmeichel",
+]

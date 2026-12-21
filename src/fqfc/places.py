@@ -144,7 +144,7 @@ WORLD_CUPS = [
     {"year": 1990, "host": "Itália", "champion": "Alemanha Ocidental", "final": "Stadio Olimpico", "final_pt": "Estádio Olímpico de Roma", "scorer": ("Salvatore Schillaci", 6), "scorer_title": "Salvatore Schillaci"},
     {"year": 1994, "host": "Estados Unidos", "champion": "Brasil", "final": "Rose Bowl (stadium)", "final_pt": "Rose Bowl", "scorer": None},
     {"year": 1998, "host": "França", "champion": "França", "final": "Stade de France", "final_pt": "Stade de France", "scorer": ("Davor Šuker", 6), "scorer_title": "Davor Šuker"},
-    {"year": 2002, "host": "Coreia do Sul e Japão", "champion": "Brasil", "final": "International Stadium Yokohama", "final_pt": "Estádio Internacional de Yokohama", "scorer": ("Ronaldo", 8), "scorer_title": "Ronaldo (Brazilian footballer)"},
+    {"year": 2002, "host": "Coreia do Sul e Japão", "champion": "Brasil", "final": "International Stadium Yokohama", "final_pt": "Estádio de Yokohama", "scorer": ("Ronaldo", 8), "scorer_title": "Ronaldo (Brazilian footballer)"},
     {"year": 2006, "host": "Alemanha", "champion": "Itália", "final": "Olympiastadion (Berlin)", "final_pt": "Estádio Olímpico de Berlim", "scorer": ("Miroslav Klose", 5), "scorer_title": "Miroslav Klose"},
     {"year": 2010, "host": "África do Sul", "champion": "Espanha", "final": "FNB Stadium", "final_pt": "Soccer City", "scorer": None},
     {"year": 2014, "host": "Brasil", "champion": "Alemanha", "final": "Maracanã Stadium", "final_pt": "Maracanã", "scorer": ("James Rodríguez", 6), "scorer_title": "James Rodríguez"},

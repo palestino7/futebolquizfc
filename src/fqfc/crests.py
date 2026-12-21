@@ -28,16 +28,17 @@ def _search(name: str) -> list[dict]:
     wait = 2.2 - (time.time() - _last[0])  # chave gratuita: ~30 pedidos/minuto
     if wait > 0:
         time.sleep(wait)
-    for attempt in range(4):
+    for attempt in range(5):
         try:
             r = httpx.get(API, params={"t": name}, headers=UA, timeout=30)
             _last[0] = time.time()
-            if r.status_code == 200:
+            if r.status_code == 200 and r.content.strip():
                 return r.json().get("teams") or []
-        except (httpx.TimeoutException, httpx.NetworkError):
+        except (httpx.TimeoutException, httpx.NetworkError, ValueError):
             pass
-        time.sleep(5 * (attempt + 1))
-    return []
+        time.sleep(10 * (attempt + 1))
+    # falha de rede/limite: nao guarda "sem escudo" (senao o clube ficaria sem escudo para sempre)
+    raise RuntimeError(f"TheSportsDB indisponivel para {name!r}")
 
 
 class Crests:
