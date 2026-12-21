@@ -273,6 +273,18 @@ LIGHT = _make_light()
 
 
 # ------------------------------------------------------------------ roteiro
+def ffmpeg_exe() -> str:
+    """ffmpeg do sistema, se houver; senao o que vem pronto no pacote imageio-ffmpeg (nada para instalar)."""
+    import shutil
+
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    import imageio_ffmpeg
+
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 @dataclass
 class Step:
     """Um trecho narrado. draw(img, lt, dur, idx) desenha o que aparece enquanto ele dura (lt = tempo local)."""
@@ -380,7 +392,7 @@ class Renderer:
         write_wav(wav, mix)
         first = self.frame(reel, tl, 0.0)
         out.parent.mkdir(parents=True, exist_ok=True)
-        cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+        cmd = [ffmpeg_exe(), "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                "-r", str(FPS), "-i", "-", "-i", str(wav), "-c:v", "libx264", "-preset", "medium", "-crf", "19",
                "-profile:v", "main", "-level", "4.0", "-g", "60", "-pix_fmt", "yuv420p",
                "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-shortest",

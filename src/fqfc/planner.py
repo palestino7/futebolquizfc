@@ -128,7 +128,17 @@ def next_week(today: date) -> list[date]:
 def initial_plan(posts: dict, learn: dict) -> int:
     """Primeira agenda (antes de existir qualquer dado): 24/12 ate o domingo 03/01, todos os temas em rodizio."""
     days = [state.START + timedelta(days=k) for k in range((date(2027, 1, 3) - state.START).days + 1)]
-    return plan_days(posts, learn, days, seed=2412)
+    made = plan_days(posts, learn, days, seed=2412)
+    first_debut(posts)
+    return made
+
+
+def first_debut(posts: dict) -> None:
+    """A estreia e sempre o formato aprovado no piloto: 'Quem e esse jogador?' (trajetoria)."""
+    slots = posts["slots"]
+    k = next((i for i, s in enumerate(slots) if s["theme"] == "trajetoria"), None)
+    if slots and k is not None and k != 0:
+        slots[0]["theme"], slots[k]["theme"] = slots[k]["theme"], slots[0]["theme"]
 
 
 def sunday_due(posts: dict, now_brt: datetime) -> bool:
