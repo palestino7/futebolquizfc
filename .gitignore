@@ -9,3 +9,4 @@ __pycache__/
 monitor/build/
 monitor/dist/
 monitor/icon.ico
+prints/

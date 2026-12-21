@@ -1,4 +1,4 @@
-"""Rodada automatica (GitHub Actions, de 30 em 30 minutos):
+"""Rodada automatica (GitHub Actions, aos 25 e 55 minutos de cada hora):
 
 1. primeira vez: cria a agenda ate o domingo 03/01
 2. domingo a noite: analista darwiniano mede a semana e monta a proxima (1, 2 ou 3 Reels por dia)
