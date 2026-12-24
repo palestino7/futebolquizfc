@@ -5,7 +5,8 @@
    "id": "2026-12-24T19:00",
    "at": "2026-12-24T19:00:00-03:00",
    "theme": "trajetoria",
-   "status": "pending"
+   "status": "pending",
+   "errors": 1
   },
   {
    "id": "2026-12-25T19:00",
@@ -67,5 +68,6 @@
    "theme": "que_ano",
    "status": "pending"
   }
- ]
+ ],
+ "used": {}
 }
